@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Gold Drop Checker - Logs</title>
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -51,6 +52,41 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
 .logs-foot .live-dot { display: inline-flex; align-items: center; gap: 6px; color: #5c6b4f; font-size: 12px; font-weight: 600; }
 .logs-foot .live-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #7c8a6d; }
 @media (max-width: 900px) { .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
+
+/* --- Mobile (phone) layout --- */
+.mobile-nav { display: none; }
+@media (max-width: 768px) {
+  .app { display: block; }
+  .sidebar { display: none; }
+  .main { width: 100%; padding-bottom: 84px; }
+  .page-head { padding: 20px 16px 0; }
+  .page-head h2 { font-size: 24px; }
+  .content { padding: 20px 16px 24px; }
+  .panel-body { padding: 16px; }
+  .panel-header { padding: 14px 16px; }
+  .card { padding: 16px; }
+  .btn { min-height: 44px; padding: 11px 18px; font-size: 14px; }
+  .btn-sm { min-height: 44px; padding: 10px 14px; font-size: 13px; }
+  .btn-xs { min-height: 40px; padding: 9px 12px; font-size: 13px; }
+  .form-control, .form-select, input:not([type="checkbox"]), select, textarea { font-size: 16px; min-height: 44px; }
+  .check input { width: 20px; height: 20px; }
+  .d-flex { flex-wrap: wrap; }
+  .actionbar { position: static; left: auto; right: auto; padding: 14px 16px; }
+  body { overflow-x: hidden; }
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .mobile-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid #e5e1db; padding-bottom: env(safe-area-inset-bottom); }
+  .mobile-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 2px 8px; color: #8a857c; text-decoration: none; font-size: 10px; font-weight: 600; min-height: 56px; }
+  .mobile-nav a .ic { font-size: 19px; line-height: 1; }
+  .mobile-nav a.active { color: #5c6b4f; }
+  .log-box { height: 55vh; min-height: 280px; }
+}
+
+@media (max-width: 480px) {
+  .page-head h2 { font-size: 22px; }
+  .actionbar { flex-direction: column; align-items: stretch; }
+  .actionbar .btn, .actionbar form { width: 100%; }
+  .actionbar form .btn { width: 100%; }
+}
     </style>
 </head>
 <body>
@@ -100,5 +136,13 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
         refreshLogs();
         setInterval(refreshLogs, 2000);
     </script>
+<nav class="mobile-nav" aria-label="Main navigation">
+    <a href="/"><span class="ic">📊</span><span>Dashboard</span></a>
+    <a href="/manual"><span class="ic">✋</span><span>Manual</span></a>
+    <a href="/firebases"><span class="ic">🔥</span><span>Firebase</span></a>
+    <a href="/hits"><span class="ic">🏆</span><span>Hits</span></a>
+    <a href="/logs" class="active"><span class="ic">📋</span><span>Logs</span></a>
+    <a href="/settings"><span class="ic">⚙️</span><span>Settings</span></a>
+</nav>
 </body>
 </html>
