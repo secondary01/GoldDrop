@@ -488,6 +488,11 @@ def _tg_post(method, payload, timeout=25):
         r = requests.post("https://api.telegram.org/bot%s/%s" % (token, method),
                           json=payload, timeout=timeout)
         data = r.json()
+        if isinstance(data, dict) and not data.get("ok"):
+            # e.g. a field the Bot API does not accept — log it so a
+            # rejected send/edit is visible in /api/logs instead of silent.
+            log("TG bot API %s rejected: %s" % (method, str(data.get("description", ""))[:120]),
+                "ERROR")
         return data if isinstance(data, dict) else None
     except Exception as exc:
         log("TG bot API error: %s" % exc, "ERROR")
@@ -524,30 +529,59 @@ def _tg_main_keyboard():
     ]}
 
 
-# Persistent reply keyboard (under the message input box) — different
-# from the inline keyboard above. Telegram only allows ONE reply_markup
-# per message, so /start sends the inline menu AND a keyboard message;
-# the reply keyboard then stays visible until replaced. Tapping a button
-# sends its exact label text as a message, mapped in _tg_handle_update().
+def _tg_styled_kb_btn(text, style=None):
+    """GDX (GDX CPA) styled_kb_btn pattern: a reply-keyboard button with a
+    colour style — "primary" (blue), "success" (solid green), "danger"
+    (solid red). The Bot API accepts a "style" field on KeyboardButton
+    (Bot API 9.0+, the same field python-telegram-bot's KeyboardButton
+    sends); clients that do not support it ignore the field and show a
+    plain button."""
+    btn = {"text": text}
+    if style:
+        btn["style"] = style
+    return btn
+
+
+# GDX CPA main-menu keyboard (build_main_menu_keyboard pattern): 4 rows x 2
+# coloured buttons, resize_keyboard=True, placeholder "Select an option
+# from the menu...". NO is_persistent flag — GDX does not set one. This
+# keyboard rides on EVERY plain-message bot reply (see _tg_reply_keyboard),
+# exactly like GDX sends build_main_menu_keyboard() with (almost) every
+# reply, so it never disappears. Add Link / Dashboard are NOT on this
+# keyboard (that would break the 4x2 GDX layout); they stay on the inline
+# menu (📱 Open Dashboard web_app button, ➕ Add Link) and as /addlink
+# and /dashboard commands — see TG_HELP.
 _TG_COMMAND_KEYBOARD = {"keyboard": [
-    [{"text": "\U0001f4ca Status"}, {"text": "\U0001f517 Links"}],
-    [{"text": "\u25b6\ufe0f Start All"}, {"text": "\u23f9 Stop All"}],
-    [{"text": "\U0001f4cb Logs"}, {"text": "\U0001f3af Hits"}],
-    [{"text": "\u2699\ufe0f Settings"}, {"text": "\U0001f310 Proxy"}],
-    [{"text": "\u2795 Add Link"}, {"text": "\U0001f4f1 Dashboard"}],
-], "resize_keyboard": True, "is_persistent": True}
+    [_tg_styled_kb_btn("\U0001f4ca Status", "primary"),
+     _tg_styled_kb_btn("\u25b6\ufe0f Start All", "success")],
+    [_tg_styled_kb_btn("\U0001f517 Links", "primary"),
+     _tg_styled_kb_btn("\U0001f4cb Logs", "primary")],
+    [_tg_styled_kb_btn("\U0001f3af Hits", "primary"),
+     _tg_styled_kb_btn("\u2699\ufe0f Settings", "success")],
+    [_tg_styled_kb_btn("\u23f9 Stop All", "danger"),
+     _tg_styled_kb_btn("\U0001f310 Proxy", "success")],
+], "resize_keyboard": True,
+    "input_field_placeholder": "Select an option from the menu..."}
 _TG_KEYBOARD_COMMANDS = {
-    "\U0001f4ca Status": "/status", "\U0001f517 Links": "/links",
-    "\u25b6\ufe0f Start All": "/startall", "\u23f9 Stop All": "/stopall",
-    "\U0001f4cb Logs": "/logs", "\U0001f3af Hits": "/hits",
-    "\u2699\ufe0f Settings": "/settings", "\U0001f310 Proxy": "/proxy",
-    "\u2795 Add Link": "addlink", "\U0001f4f1 Dashboard": "dashboard",
+    "\U0001f4ca Status": "/status", "\u25b6\ufe0f Start All": "/startall",
+    "\U0001f517 Links": "/links", "\U0001f4cb Logs": "/logs",
+    "\U0001f3af Hits": "/hits", "\u2699\ufe0f Settings": "/settings",
+    "\u23f9 Stop All": "/stopall", "\U0001f310 Proxy": "/proxy",
 }
 
 
+# Chats that have been sent the reply keyboard in this process run. The
+# keyboard persists in the client once sent, so inline callbacks do not
+# re-send it unless it was never sent (see _tg_handle_callback).
+_TG_KB_SENT = set()
+
+
 def _tg_send_command_keyboard(chat_id, text):
-    """Send a message carrying the persistent reply keyboard."""
-    return _tg_reply(chat_id, text, reply_markup=_TG_COMMAND_KEYBOARD)
+    """Send a message carrying the GDX main-menu reply keyboard."""
+    ok = _tg_reply(chat_id, text, reply_markup=_TG_COMMAND_KEYBOARD)
+    if ok:
+        _TG_KB_SENT.add(str(chat_id))
+    return ok
 
 
 def _tg_nav_keyboard():
@@ -626,6 +660,19 @@ def _tg_cancel_keyboard():
 
 
 def _tg_reply_keyboard(chat_id, text):
+    """GDX pattern: EVERY plain-message bot reply carries the main-menu
+    reply keyboard (build_main_menu_keyboard in GDX), so it never
+    disappears. Used for all command replies, errors and help."""
+    ok = _tg_reply(chat_id, text, reply_markup=_TG_COMMAND_KEYBOARD)
+    if ok:
+        _TG_KB_SENT.add(str(chat_id))
+    return ok
+
+
+def _tg_reply_inline(chat_id, text):
+    """Reply carrying the inline main menu (with the 📱 Open Dashboard
+    web_app button) — used for /start and /dashboard, where the inline
+    menu is the point of the reply."""
     return _tg_reply(chat_id, text, reply_markup=_tg_main_keyboard())
 
 
@@ -696,6 +743,7 @@ def _mask_phone(phone):
 TG_HELP = (
     "<b>Gold Drop Checker</b>\n"
     "Tap a button below, use the keyboard under the message box, or type a command.\n"
+    "Add Link / Dashboard are on the menu above, or /addlink url / /dashboard.\n"
     "/status - links, instances, running, tries/wins today\n"
     "/links - list Firebase links\n"
     "/addlink url - add a Firebase link and auto-start workers\n"
@@ -915,10 +963,18 @@ def _tg_handle_callback(update):
     message_id = msg.get("message_id")
     data = str(cb.get("data") or "").strip().lower()
 
-    def show(text, keyboard):
-        """Edit the tapped message; fresh message only if edit fails."""
+    def show(text, keyboard, ensure_kb=True):
+        """Edit the tapped message; fresh message only if edit fails.
+        GDX pattern: if the reply keyboard was never sent in this run
+        (e.g. the user tapped an old inline button after a restart
+        without /start), follow up ONCE with a short Main Menu message
+        carrying it. It is tracked in _TG_KB_SENT, so later callbacks
+        do not spam another keyboard message — the keyboard rides on
+        message replies and inline edits stay edits."""
         if not _tg_edit_message(chat_id, message_id, text, keyboard):
             _tg_reply(chat_id, text, reply_markup=keyboard)
+        if ensure_kb and str(chat_id) not in _TG_KB_SENT:
+            _tg_send_command_keyboard(chat_id, "🏠 Main Menu")
 
     if data in ("home", "back"):
         show(TG_HELP, _tg_main_keyboard())
@@ -930,12 +986,12 @@ def _tg_handle_callback(update):
     if data == "addlink":
         _tg_set_pending(chat_id, "addlink")
         show("Firebase link bhejo (https://...firebaseio.com):",
-             _tg_cancel_keyboard())
+             _tg_cancel_keyboard(), ensure_kb=False)
         return
     if data == "setproxy":
         _tg_set_pending(chat_id, "setproxy")
         show("Proxy URL bhejo (http://user:pass@host:port):",
-             _tg_cancel_keyboard())
+             _tg_cancel_keyboard(), ensure_kb=False)
         return
     if data.startswith("link:"):
         # Per-link detail, Gdx browse style: tap a link to open it.
@@ -1058,15 +1114,6 @@ def _tg_handle_update(update):
     if text in _TG_KEYBOARD_COMMANDS:
         _tg_clear_pending(chat_id)
         action = _TG_KEYBOARD_COMMANDS[text]
-        if action == "addlink":
-            _tg_set_pending(chat_id, "addlink")
-            _tg_reply(chat_id, "Firebase link bhejo (https://...firebaseio.com):",
-                      reply_markup=_tg_cancel_keyboard())
-            return
-        if action == "dashboard":
-            # Inline menu carries the web_app button; reply keyboard stays.
-            _tg_reply_keyboard(chat_id, "Dashboard: %s" % _TG_DASHBOARD_URL)
-            return
         try:
             reply = _tg_handle_command(action, chat_id)
         except Exception as exc:
@@ -1099,14 +1146,23 @@ def _tg_handle_update(update):
     except Exception as exc:
         log("TG command error: %s" % exc, "ERROR")
         reply = "Command failed: %s" % html.escape(str(exc)[:200])
-    if reply:
-        _tg_reply_keyboard(chat_id, reply)
+    if not reply:
+        return
     if cmd in ("/start", "/help"):
-        # Second message carries the persistent reply keyboard (a message
-        # can only have one reply_markup, so it cannot ride on the inline
-        # menu message above). Once sent it stays under the input box.
+        # GDX pattern (see on_access_granted): the menu message carries
+        # the inline keyboard (with the 📱 Open Dashboard web_app button),
+        # and a second message carries the reply keyboard — a message can
+        # only have one reply_markup, so they cannot ride on the same one.
+        _tg_reply_inline(chat_id, reply)
         _tg_send_command_keyboard(
-            chat_id, "⌨️ Commands are on the keyboard below — tap a button to run it.")
+            chat_id, "📋 Main Menu — tap a button below to run it.")
+    elif cmd == "/dashboard":
+        # Keep the web_app button on this reply.
+        _tg_reply_inline(chat_id, reply)
+    else:
+        # Every other plain-message reply carries the GDX main-menu
+        # reply keyboard, exactly like GDX.
+        _tg_reply_keyboard(chat_id, reply)
 
 
 def _tg_poll_loop():
