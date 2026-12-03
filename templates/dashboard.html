@@ -7,24 +7,33 @@
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
-.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
-.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
-.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
-.navbar a:hover { color: #2b2b28; }
-.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
-.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
-h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
-.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 236px; flex: 0 0 236px; background: #fff; border-right: 1px solid #e5e1db; padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.brand { font-size: 17px; font-weight: 700; color: #5c6b4f; padding: 4px 12px; }
+.brand small { display: block; font-size: 11px; color: #a39d92; font-weight: 500; margin-top: 2px; }
+.side-nav { margin-top: 20px; display: flex; flex-direction: column; gap: 3px; }
+.side-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px; color: #8a857c; text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent; }
+.side-nav a:hover { color: #2b2b28; background: #f4f2ef; }
+.side-nav a.active { color: #5c6b4f; background: #eef1ea; border-left-color: #7c8a6d; }
+.side-nav .ic { font-size: 16px; width: 20px; text-align: center; }
+.side-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 11px; line-height: 1.6; color: #b0aa9e; border-top: 1px solid #efede9; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.page-head { padding: 30px 36px 0; }
+.eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #a39d92; margin-bottom: 6px; }
+.page-head h2 { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.page-head .sub { color: #8a857c; font-size: 13px; margin-top: 6px; max-width: 640px; }
+.content { padding: 26px 36px 130px; width: 100%; }
+.btn { padding: 9px 18px; border-radius: 999px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
 .btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
 .btn-sm { padding: 6px 12px; font-size: 12px; }
-.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; }
 .btn-accent { background: #7c8a6d; color: #fff; }
 .btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
 .btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
 .btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
 .btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
 .btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
-.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
 .form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
 .form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
 input, select, textarea { font-family: inherit; }
@@ -33,18 +42,9 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
 .d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
 .align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
 .justify-content-end { justify-content: flex-end; }
-
-.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; margin-bottom: 28px; border: 1px solid #e5e1db; background: #fff; border-radius: 6px; overflow: hidden; }
-.stat-card { background: #fff; padding: 18px 20px; border-right: 1px solid #e5e1db; }
-.stat-card:last-child { border-right: none; }
-.stat-card h3 { color: #8a857c; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-.stat-card .value { font-size: 28px; font-weight: 500; color: #2b2b28; }
-.stat-card .value.green { color: #5c6b4f; } .stat-card .value.blue { color: #2b2b28; }
-.stat-card .value.yellow { color: #a08c4a; } .stat-card .value.red { color: #b05548; }
-.grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
-.panel { background: #fff; border-radius: 6px; border: 1px solid #e5e1db; overflow: hidden; margin-bottom: 24px; }
-.panel-header { padding: 14px 20px; border-bottom: 1px solid #e5e1db; background: #fff; display: flex; justify-content: space-between; align-items: center; }
-.panel-header h3 { font-size: 15px; font-weight: 600; color: #2b2b28; }
+.panel { background: #fff; border-radius: 10px; border: 1px solid #e5e1db; overflow: hidden; margin-bottom: 24px; }
+.panel-header { padding: 16px 20px; border-bottom: 1px solid #e5e1db; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.panel-header h3 { font-size: 16px; font-weight: 600; color: #2b2b28; }
 .panel-body { padding: 20px; }
 .table { width: 100%; border-collapse: collapse; text-align: left; }
 .table th, .table td { padding: 10px 12px; border-bottom: 1px solid #efede9; }
@@ -55,156 +55,179 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
 .badge.running { background: #eef1ea; color: #5c6b4f; border-color: #d5dcd0; }
 .badge.stopped { background: #f6f2ef; color: #8a857c; border-color: #e5e1db; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.log-preview { background: #f4f2ef; border: 1px solid #e5e1db; border-radius: 4px; padding: 12px; max-height: 400px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; }
+.log-preview { background: #f4f2ef; border: 1px solid #e5e1db; border-radius: 8px; padding: 12px; max-height: 340px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; }
 .log-preview div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid #efede9; }
 .log-preview .HIT { color: #5c6b4f; font-weight: 600; }
 .log-preview .ERROR { color: #b05548; } .log-preview .INFO { color: #8a857c; }
-@media (max-width: 800px) { .grid-layout { grid-template-columns: 1fr; } .navbar { flex-wrap: wrap; gap: 12px; } }
+.actionbar { position: fixed; left: 236px; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e1db; padding: 13px 36px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 20; }
+.actionbar .spacer { flex: 1; }
+.actionbar .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #a39d92; }
+.dash-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.stat-card { background: #fff; padding: 18px 18px 14px; border: 1px solid #e5e1db; border-radius: 10px; }
+.stat-card h3 { color: #8a857c; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.stat-card .value { font-size: 30px; font-weight: 500; color: #2b2b28; line-height: 1.1; }
+.stat-card .value.green { color: #5c6b4f; } .stat-card .value.blue { color: #2b2b28; }
+.stat-card .value.yellow { color: #a08c4a; } .stat-card .value.red { color: #b05548; }
+@media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .actionbar { left: 66px; padding: 12px 16px; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <h1>Gold Drop Checker</h1>
-        <a href="/" class="active">Dashboard</a>
-        <a href="/logs">Logs</a>
-        <a href="/hits">Hits</a>
-        <a href="/firebases">Firebase</a>
-        <a href="/manual">Manual</a>
-        <a href="/settings">Settings</a>
-    </nav>
-    <div class="container">
-        <div class="stats">
-            <div class="stat-card">
-                <h3>Firebase Links</h3>
-                <div class="value blue">{{ link_count }}</div>
-            </div>
-            <div class="stat-card">
-                <h3>Active Instances</h3>
-                <div class="value yellow">
-                    {{ instances|selectattr("status", "equalto", "Running")|list|length }} / {{ instances|length }}
-                </div>
-            </div>
-            <div class="stat-card">
-                <h3>🏆 Hits (Wins)</h3>
-                <div class="value green">{{ hit_count }}</div>
-            </div>
-            <div class="stat-card">
-                <h3>🔁 Tries today</h3>
-                <div class="value blue">{{ stats.tries }}</div>
-            </div>
-            <div class="stat-card">
-                <h3>✅ Wins today</h3>
-                <div class="value green">{{ stats.wins }}</div>
-            </div>
-            <div class="stat-card">
-                <h3>➖ No reward today</h3>
-                <div class="value yellow">{{ stats.none }}</div>
-            </div>
-        </div>
-
-        <div class="grid-layout">
-            <div class="col-main">
-                <!-- Worker Instances Panel -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3>Parallel Worker Instances</h3>
-                        <form action="/api/instances" method="post" class="d-flex gap-8 align-items-center">
-                            <input type="hidden" name="action" value="auto_divide">
-                            <input type="number" name="num_instances" class="form-control" style="width:70px;" placeholder="#" required min="1" max="50">
-                            <button type="submit" class="btn btn-accent btn-sm" onclick="return confirm('Auto-divide all links into instances?');">Auto Create</button>
-                        </form>
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">🎯 <span class="bt">Gold Drop</span><small>Checker panel</small></div>
+        <nav class="side-nav">
+            <a href="/" class="active"><span class="ic">📊</span><span class="tx">Dashboard</span></a>
+            <a href="/manual"><span class="ic">✋</span><span class="tx">Manual</span></a>
+            <a href="/firebases"><span class="ic">🔥</span><span class="tx">Firebase</span></a>
+            <a href="/hits"><span class="ic">🏆</span><span class="tx">Hits</span></a>
+            <a href="/logs"><span class="ic">📋</span><span class="tx">Logs</span></a>
+            <a href="/settings"><span class="ic">⚙️</span><span class="tx">Settings</span></a>
+        </nav>
+        <div class="side-foot">Gold Drop Checker<br>Free plan · Render</div>
+    </aside>
+    <div class="main">
+        <header class="page-head">
+            <div class="eyebrow">Overview</div>
+            <h2>Dashboard</h2>
+            <p class="sub">Worker instances on the left, today's numbers on the right, live logs underneath.</p>
+        </header>
+        <div class="content">
+            <div class="dash-grid">
+                <div class="col-main">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h3>Parallel Worker Instances</h3>
+                            <span style="font-size:12px;color:#8a857c;">{{ instances|length }} configured</span>
+                        </div>
+                        <div class="panel-body">
+                            <form action="/api/instances" method="post" class="d-flex gap-12 align-items-end" style="margin-bottom:18px;">
+                                <input type="hidden" name="action" value="add">
+                                <div>
+                                    <label class="form-label">Start Link</label>
+                                    <input type="number" name="start_idx" class="form-control" placeholder="0" required min="0" style="width:100px">
+                                </div>
+                                <div>
+                                    <label class="form-label">End Link</label>
+                                    <input type="number" name="end_idx" class="form-control" placeholder="10" required min="0" style="width:100px">
+                                </div>
+                                <div>
+                                    <button type="submit" class="btn btn-accent">Add Instance</button>
+                                </div>
+                            </form>
+                            {% if instances|length > 0 %}
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Link Range</th>
+                                        <th>Status</th>
+                                        <th style="text-align:right">Controls</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for inst in instances %}
+                                    <tr>
+                                        <td style="font-weight:600; color:#5c6b4f;">#{{ inst.id }}</td>
+                                        <td style="color: #8a857c;">{{ inst.start_idx }} — {{ inst.end_idx }}</td>
+                                        <td>
+                                            {% if inst.status == 'Running' %}
+                                            <span class="badge running"><span class="dot"></span> Running</span>
+                                            {% else %}
+                                            <span class="badge stopped"><span class="dot"></span> Stopped</span>
+                                            {% endif %}
+                                        </td>
+                                        <td style="text-align:right">
+                                            <div class="d-flex gap-8 justify-content-end">
+                                                <form action="/api/instances" method="post" style="display:inline">
+                                                    <input type="hidden" name="action" value="start"><input type="hidden" name="id" value="{{ inst.id }}">
+                                                    <button type="submit" class="btn btn-go btn-xs">Start</button>
+                                                </form>
+                                                <form action="/api/instances" method="post" style="display:inline">
+                                                    <input type="hidden" name="action" value="stop"><input type="hidden" name="id" value="{{ inst.id }}">
+                                                    <button type="submit" class="btn btn-warn btn-xs">Stop</button>
+                                                </form>
+                                                <form action="/api/instances" method="post" style="display:inline">
+                                                    <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ inst.id }}">
+                                                    <button type="submit" class="btn btn-stop btn-xs">&#x2715;</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% else %}
+                            <p style="color: #8a857c; text-align:center; padding: 20px 0; margin:0;">No instances. Create one below or use Auto Create.</p>
+                            {% endif %}
+                        </div>
                     </div>
-                    <div class="panel-body">
-                        {% if instances|length > 0 %}
-                        <table class="table">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Link Range</th>
-                                    <th>Status</th>
-                                    <th style="text-align:right">Controls</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                {% for inst in instances %}
-                                <tr>
-                                    <td style="font-weight:600; color:#5c6b4f;">#{{ inst.id }}</td>
-                                    <td style="color: #8a857c;">{{ inst.start_idx }} — {{ inst.end_idx }}</td>
-                                    <td>
-                                        {% if inst.status == 'Running' %}
-                                        <span class="badge running"><span class="dot"></span> Running</span>
-                                        {% else %}
-                                        <span class="badge stopped"><span class="dot"></span> Stopped</span>
-                                        {% endif %}
-                                    </td>
-                                    <td style="text-align:right">
-                                        <div class="d-flex gap-8 justify-content-end">
-                                            <form action="/api/instances" method="post" style="display:inline">
-                                                <input type="hidden" name="action" value="start"><input type="hidden" name="id" value="{{ inst.id }}">
-                                                <button type="submit" class="btn btn-go btn-xs">Start</button>
-                                            </form>
-                                            <form action="/api/instances" method="post" style="display:inline">
-                                                <input type="hidden" name="action" value="stop"><input type="hidden" name="id" value="{{ inst.id }}">
-                                                <button type="submit" class="btn btn-warn btn-xs">Stop</button>
-                                            </form>
-                                            <form action="/api/instances" method="post" style="display:inline">
-                                                <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ inst.id }}">
-                                                <button type="submit" class="btn btn-stop btn-xs">&#x2715;</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                </tr>
-                                {% endfor %}
-                            </tbody>
-                        </table>
-                        {% else %}
-                        <p style="color: #8a857c; text-align:center; padding: 20px 0; margin:0;">No instances. Create one below or use Auto Create.</p>
-                        {% endif %}
-
-                        <hr>
-                        <form action="/api/instances" method="post" class="d-flex gap-12 align-items-end">
-                            <input type="hidden" name="action" value="add">
-                            <div>
-                                <label class="form-label">Start Link</label>
-                                <input type="number" name="start_idx" class="form-control" placeholder="0" required min="0" style="width:100px">
+                </div>
+                <div class="col-side">
+                    <div class="stats">
+                        <div class="stat-card">
+                            <h3>Firebase Links</h3>
+                            <div class="value blue">{{ link_count }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Instances</h3>
+                            <div class="value yellow">
+                                {{ instances|selectattr("status", "equalto", "Running")|list|length }} / {{ instances|length }}
                             </div>
-                            <div>
-                                <label class="form-label">End Link</label>
-                                <input type="number" name="end_idx" class="form-control" placeholder="10" required min="0" style="width:100px">
-                            </div>
-                            <div>
-                                <button type="submit" class="btn btn-accent" style="padding: 8px 16px;">Add Instance</button>
-                            </div>
-                        </form>
-
-                        <hr>
-                        <div class="d-flex gap-12">
-                            <form action="/api/toggle" method="post" style="display:inline">
-                                <input type="hidden" name="action" value="start_all">
-                                <button type="submit" class="btn btn-go">▶ Start All</button>
-                            </form>
-                            <form action="/api/toggle" method="post" style="display:inline">
-                                <input type="hidden" name="action" value="stop_all">
-                                <button type="submit" class="btn btn-stop">■ Stop All</button>
-                            </form>
+                        </div>
+                        <div class="stat-card">
+                            <h3>🏆 Hits (Wins)</h3>
+                            <div class="value green">{{ hit_count }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>🔁 Tries today</h3>
+                            <div class="value blue">{{ stats.tries }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>✅ Wins today</h3>
+                            <div class="value green">{{ stats.wins }}</div>
+                        </div>
+                        <div class="stat-card">
+                            <h3>➖ No reward today</h3>
+                            <div class="value yellow">{{ stats.none }}</div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-body">
+                            <p style="font-size:13px;color:#8a857c;margin:0;">{{ link_count }} Firebase links loaded. <a href="/firebases" style="color:#5c6b4f;font-weight:600;">Manage links →</a></p>
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-sidebar">
-                <!-- Log Preview Panel -->
-                <div class="panel">
-                    <div class="panel-header">
-                        <h3>Recent Logs</h3>
-                    </div>
-                    <div class="panel-body">
-                        <div class="log-preview" id="logbox"></div>
-                    </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <h3>Recent Logs</h3>
+                    <a href="/logs" style="font-size:12px;color:#5c6b4f;font-weight:600;text-decoration:none;">Open full logs →</a>
+                </div>
+                <div class="panel-body">
+                    <div class="log-preview" id="logbox"></div>
                 </div>
             </div>
         </div>
+        <div class="actionbar">
+            <span class="lbl">Workers</span>
+            <form action="/api/instances" method="post" class="d-flex gap-8 align-items-center">
+                <input type="hidden" name="action" value="auto_divide">
+                <input type="number" name="num_instances" class="form-control" style="width:70px;" placeholder="#" required min="1" max="50">
+                <button type="submit" class="btn btn-accent btn-sm" onclick="return confirm('Auto-divide all links into instances?');">Auto Create</button>
+            </form>
+            <span class="spacer"></span>
+            <form action="/api/toggle" method="post" style="display:inline">
+                <input type="hidden" name="action" value="start_all">
+                <button type="submit" class="btn btn-go">▶ Start All</button>
+            </form>
+            <form action="/api/toggle" method="post" style="display:inline">
+                <input type="hidden" name="action" value="stop_all">
+                <button type="submit" class="btn btn-stop">■ Stop All</button>
+            </form>
+        </div>
     </div>
+</div>
     <script>
         function refreshLogs() {
             fetch('/api/logs').then(r=>r.json()).then(logs=>{

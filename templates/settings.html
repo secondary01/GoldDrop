@@ -6,24 +6,33 @@
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
-.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
-.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
-.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
-.navbar a:hover { color: #2b2b28; }
-.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
-.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
-h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
-.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 236px; flex: 0 0 236px; background: #fff; border-right: 1px solid #e5e1db; padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.brand { font-size: 17px; font-weight: 700; color: #5c6b4f; padding: 4px 12px; }
+.brand small { display: block; font-size: 11px; color: #a39d92; font-weight: 500; margin-top: 2px; }
+.side-nav { margin-top: 20px; display: flex; flex-direction: column; gap: 3px; }
+.side-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px; color: #8a857c; text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent; }
+.side-nav a:hover { color: #2b2b28; background: #f4f2ef; }
+.side-nav a.active { color: #5c6b4f; background: #eef1ea; border-left-color: #7c8a6d; }
+.side-nav .ic { font-size: 16px; width: 20px; text-align: center; }
+.side-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 11px; line-height: 1.6; color: #b0aa9e; border-top: 1px solid #efede9; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.page-head { padding: 30px 36px 0; }
+.eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #a39d92; margin-bottom: 6px; }
+.page-head h2 { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.page-head .sub { color: #8a857c; font-size: 13px; margin-top: 6px; max-width: 640px; }
+.content { padding: 26px 36px 130px; width: 100%; }
+.btn { padding: 9px 18px; border-radius: 999px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
 .btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
 .btn-sm { padding: 6px 12px; font-size: 12px; }
-.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; }
 .btn-accent { background: #7c8a6d; color: #fff; }
 .btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
 .btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
 .btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
 .btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
 .btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
-.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
 .form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
 .form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
 input, select, textarea { font-family: inherit; }
@@ -32,116 +41,140 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
 .d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
 .align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
 .justify-content-end { justify-content: flex-end; }
-
-.card { background: #fff; border-radius: 6px; padding: 22px; border: 1px solid #e5e1db; margin-bottom: 20px; }
-.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.actionbar { position: fixed; left: 236px; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e1db; padding: 13px 36px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 20; }
+.actionbar .spacer { flex: 1; }
+.actionbar .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #a39d92; }
+.card { background: #fff; border-radius: 10px; padding: 22px; border: 1px solid #e5e1db; margin-bottom: 20px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
 .card h3 { color: #2b2b28; font-size: 16px; font-weight: 600; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .form-group label { display: block; color: #8a857c; font-size: 13px; font-weight: 500; margin-bottom: 6px; }
-.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 12px; background: #fff; color: #2b2b28; border: 1px solid #ddd8d1; border-radius: 4px; font-size: 14px; }
+.form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 12px; background: #fff; color: #2b2b28; border: 1px solid #ddd8d1; border-radius: 8px; font-size: 14px; }
 .form-group textarea { min-height: 80px; resize: vertical; font-family: ui-monospace, monospace; }
 .form-group small { color: #8a857c; font-size: 11px; margin-top: 4px; display: block; }
 .check { display: flex; align-items: center; gap: 10px; padding-top: 22px; }
 .check input { width: 16px; height: 16px; accent-color: #7c8a6d; }
 .check label { color: #2b2b28; font-size: 14px; }
 .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
-#result { margin-top: 12px; font-size: 14px; display: none; padding: 14px 16px; border-radius: 4px; background: #f4f2ef; border: 1px solid #e5e1db; }
+#result { margin-bottom: 20px; font-size: 14px; display: none; padding: 14px 16px; border-radius: 8px; background: #f4f2ef; border: 1px solid #e5e1db; }
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+.settings-grid .card { margin-bottom: 0; }
+@media (max-width: 900px) { .settings-grid { grid-template-columns: 1fr; } .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .actionbar { left: 66px; padding: 12px 16px; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <h1>Gold Drop Checker</h1>
-        <a href="/">Dashboard</a>
-        <a href="/logs">Logs</a>
-        <a href="/hits">Hits</a>
-        <a href="/firebases">Firebase</a>
-        <a href="/manual">Manual</a>
-        <a href="/settings" class="active">Settings</a>
-    </nav>
-    <div class="container">
-        <div class="actions">
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">🎯 <span class="bt">Gold Drop</span><small>Checker panel</small></div>
+        <nav class="side-nav">
+            <a href="/"><span class="ic">📊</span><span class="tx">Dashboard</span></a>
+            <a href="/manual"><span class="ic">✋</span><span class="tx">Manual</span></a>
+            <a href="/firebases"><span class="ic">🔥</span><span class="tx">Firebase</span></a>
+            <a href="/hits"><span class="ic">🏆</span><span class="tx">Hits</span></a>
+            <a href="/logs"><span class="ic">📋</span><span class="tx">Logs</span></a>
+            <a href="/settings" class="active"><span class="ic">⚙️</span><span class="tx">Settings</span></a>
+        </nav>
+        <div class="side-foot">Gold Drop Checker<br>Free plan · Render</div>
+    </aside>
+    <div class="main">
+        <header class="page-head">
+            <div class="eyebrow">Configuration</div>
+            <h2>Settings</h2>
+            <p class="sub">Telegram and rewards first, then the solver and network, then devices.</p>
+        </header>
+        <div class="content">
+            <div id="result"></div>
+            <div class="settings-grid">
+                <div class="card">
+                    <div class="card-head"><h3>🎁 Reward &amp; Telegram</h3><button class="btn btn-sm btn-red" onclick="resetSection('reward')">Reset to default</button></div>
+                    <div class="grid">
+                        <div class="form-group"><label>Reward SMS watch (s)</label><input type="number" data-setting="reward_watch_seconds" data-type="int" value="{{ settings.reward_watch_seconds }}"></div>
+                        <div class="check"><input type="checkbox" data-setting="delete_reward_sms" data-type="bool" id="delete_reward_sms" {% if settings.delete_reward_sms %}checked{% endif %}><label for="delete_reward_sms">Delete reward SMS after alert</label></div>
+                        <div class="form-group"><label>Telegram bot token</label><input type="text" data-setting="tg_bot_token" value="{{ settings.tg_bot_token }}"></div>
+                        <div class="form-group"><label>Telegram chat ID</label><input type="text" data-setting="tg_chat_id" value="{{ settings.tg_chat_id }}"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>🔑 Solver</h3><button class="btn btn-sm btn-red" onclick="resetSection('solver')">Reset to default</button></div>
+                    <div class="grid">
+                        <div class="form-group">
+                            <label>Solver mode</label>
+                            <select data-setting="solver_mode">
+                                <option value="auto" {% if settings.solver_mode == 'auto' %}selected{% endif %}>auto (NoCaptchaAI → SurSolver → 2captcha)</option>
+                                <option value="nocaptcha" {% if settings.solver_mode == 'nocaptcha' %}selected{% endif %}>nocaptcha only</option>
+                                <option value="sursolver" {% if settings.solver_mode == 'sursolver' %}selected{% endif %}>sursolver only</option>
+                                <option value="2captcha" {% if settings.solver_mode == '2captcha' %}selected{% endif %}>2captcha only</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label>NoCaptchaAI API key</label><input type="text" data-setting="nocaptcha_key" value="{{ settings.nocaptcha_key or '' }}" placeholder="barshaann-..."></div>
+                        <div class="form-group"><label>2captcha API key</label><input type="text" data-setting="twocaptcha_key" value="{{ settings.twocaptcha_key or '' }}"></div>
+                        <div class="form-group"><label>Token budget (2captcha)</label><input type="number" data-setting="token_budget" data-type="int" value="{{ settings.token_budget }}"></div>
+                        <div class="form-group"><label>Network retries</label><input type="number" data-setting="network_retries" data-type="int" value="{{ settings.network_retries }}"></div>
+                    </div>
+                    <div class="form-group" style="margin-top:16px;">
+                        <label>SurSolver API keys (comma separated)</label>
+                        <textarea data-setting="sursolver_keys" data-type="list" placeholder="sur_...,sur_...">{{ settings.sursolver_keys or '' }}</textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>⚙️ Proxy</h3><button class="btn btn-sm btn-red" onclick="resetSection('proxy')">Reset to default</button></div>
+                    <div class="form-group">
+                        <label>HTTP Proxy (Zomato &amp; Gold Drop API)</label>
+                        <input type="text" data-setting="proxy" value="{{ settings.proxy or '' }}" placeholder="http://user:pass@host:port">
+                        <div class="check" style="padding-top:12px;">
+                            <input type="checkbox" data-setting="ssl_verify" data-type="bool" id="ssl_verify" {% if settings.ssl_verify %}checked{% endif %}>
+                            <label for="ssl_verify">Verify TLS certificates (turn OFF for MITM proxies like ScraperAPI)</label>
+                        </div>
+                        <small>When off, Zomato, Instamart and Gold Drop API calls skip certificate checks. Firebase and solver APIs stay verified.</small>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>🌐 Liveness Gates</h3><button class="btn btn-sm btn-red" onclick="resetSection('liveness')">Reset to default</button></div>
+                    <div class="grid">
+                        <div class="check"><input type="checkbox" data-setting="zomato_enabled" data-type="bool" id="zomato_enabled" {% if settings.zomato_enabled %}checked{% endif %}><label for="zomato_enabled">Use Zomato gate</label></div>
+                        <div class="check"><input type="checkbox" data-setting="instamart_fallback" data-type="bool" id="instamart_fallback" {% if settings.instamart_fallback %}checked{% endif %}><label for="instamart_fallback">Instamart fallback</label></div>
+                        <div class="form-group"><label>Zomato OTP timeout (s)</label><input type="number" data-setting="zomato_otp_timeout" data-type="int" value="{{ settings.zomato_otp_timeout }}"></div>
+                        <div class="form-group"><label>Zomato poll (s)</label><input type="number" data-setting="zomato_poll_interval" data-type="int" value="{{ settings.zomato_poll_interval }}"></div>
+                        <div class="form-group"><label>Instamart OTP timeout (s)</label><input type="number" data-setting="instamart_otp_timeout" data-type="int" value="{{ settings.instamart_otp_timeout }}"></div>
+                        <div class="form-group"><label>Instamart poll (s)</label><input type="number" data-setting="instamart_poll_interval" data-type="int" value="{{ settings.instamart_poll_interval }}"></div>
+                        <div class="form-group"><label>BigCity OTP timeout (s)</label><input type="number" data-setting="bigcity_otp_timeout" data-type="int" value="{{ settings.bigcity_otp_timeout }}"></div>
+                        <div class="form-group"><label>BigCity poll (s)</label><input type="number" data-setting="bigcity_poll_interval" data-type="int" value="{{ settings.bigcity_poll_interval }}"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>📱 Device &amp; Campaign</h3><button class="btn btn-sm btn-red" onclick="resetSection('device')">Reset to default</button></div>
+                    <div class="grid">
+                        <div class="form-group"><label>Skip device after N BigCity SMS today (0 = never)</label><input type="number" data-setting="bigcity_daily_limit" data-type="int" value="{{ settings.bigcity_daily_limit }}"></div>
+                        <div class="form-group"><label>BigCity sender pattern</label><input type="text" data-setting="bigcity_sms_pattern" value="{{ settings.bigcity_sms_pattern }}"></div>
+                        <div class="form-group"><label>Attempts per number (max 3/day)</label><input type="number" data-setting="attempts_per_number" data-type="int" value="{{ settings.attempts_per_number }}"></div>
+                        <div class="check"><input type="checkbox" data-setting="mark_devices" data-type="bool" id="mark_devices" {% if settings.mark_devices %}checked{% endif %}><label for="mark_devices">Save used devices</label></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-head"><h3>♻️ Reset data</h3></div>
+                    <p style="color:#8a857c;font-size:13px;margin:0 0 14px;">Clears the trackers the checker keeps between runs.</p>
+                    <div class="actions" style="margin:0;">
+                        <button class="btn btn-sm btn-amber" onclick="resetDeviceMarks()">♻️ Reset used devices &amp; numbers</button>
+                        <button class="btn btn-sm btn-amber" onclick="resetPincodes()">♻️ Reset rejected pincodes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="actionbar">
+            <span class="lbl">Settings</span>
             <button class="btn" onclick="saveAll()">💾 Save All Settings</button>
+            <span class="spacer"></span>
             <button class="btn btn-green" onclick="testProxy()">🔌 Test Proxy</button>
             <button class="btn btn-purple" onclick="testSolver()">🧪 Test Solver</button>
             <button class="btn btn-purple" onclick="testNocaptcha()">🧪 Test NoCaptcha Balance</button>
         </div>
-
-        <div class="card">
-            <div class="card-head"><h3>⚙️ Proxy</h3><button class="btn btn-sm btn-red" onclick="resetSection('proxy')">Reset to default</button></div>
-            <div class="form-group">
-                <label>HTTP Proxy (Zomato & Gold Drop API)</label>
-                <input type="text" data-setting="proxy" value="{{ settings.proxy or '' }}" placeholder="http://user:pass@host:port">
-                <div class="check" style="padding-top:12px;">
-                    <input type="checkbox" data-setting="ssl_verify" data-type="bool" id="ssl_verify" {% if settings.ssl_verify %}checked{% endif %}>
-                    <label for="ssl_verify">Verify TLS certificates (turn OFF for MITM proxies like ScraperAPI)</label>
-                </div>
-                <small>When off, Zomato, Instamart and Gold Drop API calls skip certificate checks. Firebase and solver APIs stay verified.</small>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-head"><h3>🔑 Solver</h3><button class="btn btn-sm btn-red" onclick="resetSection('solver')">Reset to default</button></div>
-            <div class="grid">
-                <div class="form-group">
-                    <label>Solver mode</label>
-                    <select data-setting="solver_mode">
-                        <option value="auto" {% if settings.solver_mode == 'auto' %}selected{% endif %}>auto (NoCaptchaAI → SurSolver → 2captcha)</option>
-                        <option value="nocaptcha" {% if settings.solver_mode == 'nocaptcha' %}selected{% endif %}>nocaptcha only</option>
-                        <option value="sursolver" {% if settings.solver_mode == 'sursolver' %}selected{% endif %}>sursolver only</option>
-                        <option value="2captcha" {% if settings.solver_mode == '2captcha' %}selected{% endif %}>2captcha only</option>
-                    </select>
-                </div>
-                <div class="form-group"><label>NoCaptchaAI API key</label><input type="text" data-setting="nocaptcha_key" value="{{ settings.nocaptcha_key or '' }}" placeholder="barshaann-..."></div>
-                <div class="form-group"><label>2captcha API key</label><input type="text" data-setting="twocaptcha_key" value="{{ settings.twocaptcha_key or '' }}"></div>
-                <div class="form-group"><label>Token budget (2captcha)</label><input type="number" data-setting="token_budget" data-type="int" value="{{ settings.token_budget }}"></div>
-                <div class="form-group"><label>Network retries</label><input type="number" data-setting="network_retries" data-type="int" value="{{ settings.network_retries }}"></div>
-            </div>
-            <div class="form-group" style="margin-top:16px;">
-                <label>SurSolver API keys (comma separated)</label>
-                <textarea data-setting="sursolver_keys" data-type="list" placeholder="sur_...,sur_...">{{ settings.sursolver_keys or '' }}</textarea>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-head"><h3>📱 Device & Campaign</h3><button class="btn btn-sm btn-red" onclick="resetSection('device')">Reset to default</button></div>
-            <div class="grid">
-                <div class="form-group"><label>Skip device after N BigCity SMS today (0 = never)</label><input type="number" data-setting="bigcity_daily_limit" data-type="int" value="{{ settings.bigcity_daily_limit }}"></div>
-                <div class="form-group"><label>BigCity sender pattern</label><input type="text" data-setting="bigcity_sms_pattern" value="{{ settings.bigcity_sms_pattern }}"></div>
-                <div class="form-group"><label>Attempts per number (max 3/day)</label><input type="number" data-setting="attempts_per_number" data-type="int" value="{{ settings.attempts_per_number }}"></div>
-                <div class="check"><input type="checkbox" data-setting="mark_devices" data-type="bool" id="mark_devices" {% if settings.mark_devices %}checked{% endif %}><label for="mark_devices">Save used devices</label></div>
-            </div>
-            <div class="actions" style="margin:16px 0 0;">
-                <button class="btn btn-sm btn-amber" onclick="resetDeviceMarks()">♻️ Reset used devices & numbers</button>
-                <button class="btn btn-sm btn-amber" onclick="resetPincodes()">♻️ Reset rejected pincodes</button>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-head"><h3>🌐 Liveness Gates</h3><button class="btn btn-sm btn-red" onclick="resetSection('liveness')">Reset to default</button></div>
-            <div class="grid">
-                <div class="check"><input type="checkbox" data-setting="zomato_enabled" data-type="bool" id="zomato_enabled" {% if settings.zomato_enabled %}checked{% endif %}><label for="zomato_enabled">Use Zomato gate</label></div>
-                <div class="check"><input type="checkbox" data-setting="instamart_fallback" data-type="bool" id="instamart_fallback" {% if settings.instamart_fallback %}checked{% endif %}><label for="instamart_fallback">Instamart fallback</label></div>
-                <div class="form-group"><label>Zomato OTP timeout (s)</label><input type="number" data-setting="zomato_otp_timeout" data-type="int" value="{{ settings.zomato_otp_timeout }}"></div>
-                <div class="form-group"><label>Zomato poll (s)</label><input type="number" data-setting="zomato_poll_interval" data-type="int" value="{{ settings.zomato_poll_interval }}"></div>
-                <div class="form-group"><label>Instamart OTP timeout (s)</label><input type="number" data-setting="instamart_otp_timeout" data-type="int" value="{{ settings.instamart_otp_timeout }}"></div>
-                <div class="form-group"><label>Instamart poll (s)</label><input type="number" data-setting="instamart_poll_interval" data-type="int" value="{{ settings.instamart_poll_interval }}"></div>
-                <div class="form-group"><label>BigCity OTP timeout (s)</label><input type="number" data-setting="bigcity_otp_timeout" data-type="int" value="{{ settings.bigcity_otp_timeout }}"></div>
-                <div class="form-group"><label>BigCity poll (s)</label><input type="number" data-setting="bigcity_poll_interval" data-type="int" value="{{ settings.bigcity_poll_interval }}"></div>
-            </div>
-        </div>
-
-        <div class="card">
-            <div class="card-head"><h3>🎁 Reward & Telegram</h3><button class="btn btn-sm btn-red" onclick="resetSection('reward')">Reset to default</button></div>
-            <div class="grid">
-                <div class="form-group"><label>Reward SMS watch (s)</label><input type="number" data-setting="reward_watch_seconds" data-type="int" value="{{ settings.reward_watch_seconds }}"></div>
-                <div class="check"><input type="checkbox" data-setting="delete_reward_sms" data-type="bool" id="delete_reward_sms" {% if settings.delete_reward_sms %}checked{% endif %}><label for="delete_reward_sms">Delete reward SMS after alert</label></div>
-                <div class="form-group"><label>Telegram bot token</label><input type="text" data-setting="tg_bot_token" value="{{ settings.tg_bot_token }}"></div>
-                <div class="form-group"><label>Telegram chat ID</label><input type="text" data-setting="tg_chat_id" value="{{ settings.tg_chat_id }}"></div>
-            </div>
-        </div>
-
-        <div id="result"></div>
     </div>
+</div>
     <script>
         function showResult(html, color) { const el=document.getElementById('result'); el.style.display='block'; el.innerHTML=html; el.style.color=color; }
         function collect() {

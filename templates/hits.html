@@ -6,24 +6,33 @@
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
-.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
-.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
-.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
-.navbar a:hover { color: #2b2b28; }
-.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
-.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
-h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
-.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 236px; flex: 0 0 236px; background: #fff; border-right: 1px solid #e5e1db; padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.brand { font-size: 17px; font-weight: 700; color: #5c6b4f; padding: 4px 12px; }
+.brand small { display: block; font-size: 11px; color: #a39d92; font-weight: 500; margin-top: 2px; }
+.side-nav { margin-top: 20px; display: flex; flex-direction: column; gap: 3px; }
+.side-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px; color: #8a857c; text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent; }
+.side-nav a:hover { color: #2b2b28; background: #f4f2ef; }
+.side-nav a.active { color: #5c6b4f; background: #eef1ea; border-left-color: #7c8a6d; }
+.side-nav .ic { font-size: 16px; width: 20px; text-align: center; }
+.side-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 11px; line-height: 1.6; color: #b0aa9e; border-top: 1px solid #efede9; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.page-head { padding: 30px 36px 0; }
+.eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #a39d92; margin-bottom: 6px; }
+.page-head h2 { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.page-head .sub { color: #8a857c; font-size: 13px; margin-top: 6px; max-width: 640px; }
+.content { padding: 26px 36px 130px; width: 100%; }
+.btn { padding: 9px 18px; border-radius: 999px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
 .btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
 .btn-sm { padding: 6px 12px; font-size: 12px; }
-.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; }
 .btn-accent { background: #7c8a6d; color: #fff; }
 .btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
 .btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
 .btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
 .btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
 .btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
-.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
 .form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
 .form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
 input, select, textarea { font-family: inherit; }
@@ -32,59 +41,77 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
 .d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
 .align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
 .justify-content-end { justify-content: flex-end; }
-
-table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e1db; border-radius: 6px; overflow: hidden; }
-th { background: #faf9f8; padding: 10px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #8a857c; border-bottom: 1px solid #e5e1db; }
-td { padding: 10px 16px; border-bottom: 1px solid #efede9; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #e5e1db; border-radius: 10px; overflow: hidden; }
+th { background: #f4f2ef; padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #8a857c; border-bottom: 1px solid #e5e1db; }
+td { padding: 12px 16px; border-bottom: 1px solid #efede9; font-size: 13px; }
 tr:last-child td { border-bottom: none; }
 .winner { color: #5c6b4f; font-weight: 600; } .amount { color: #a08c4a; font-weight: 600; font-size: 15px; }
-.empty { text-align: center; padding: 60px; color: #8a857c; background: #fff; border: 1px solid #e5e1db; border-radius: 6px; }
+.empty { text-align: center; padding: 60px; color: #8a857c; background: #fff; border: 1px solid #e5e1db; border-radius: 10px; }
+.hits-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; padding: 16px 20px; background: #fff; border: 1px solid #e5e1db; border-radius: 10px; }
+.hits-foot h2 { font-size: 20px; font-weight: 600; }
+.hits-foot p { color: #8a857c; font-size: 13px; margin: 0; }
+@media (max-width: 900px) { .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <h1>Gold Drop Checker</h1>
-        <a href="/">Dashboard</a>
-        <a href="/logs">Logs</a>
-        <a href="/hits" class="active">Hits</a>
-        <a href="/firebases">Firebase</a>
-        <a href="/manual">Manual</a>
-        <a href="/settings">Settings</a>
-    </nav>
-    <div class="container">
-        <h2 style="margin-bottom:16px;">🏆 Hits ({{ hits|length }})</h2>
-        {% if hits %}
-        <table>
-            <thead>
-                <tr>
-                    <th>#</th>
-                    <th>Phone</th>
-                    <th>Reward</th>
-                    <th>Amount</th>
-                    <th>Store</th>
-                    <th>Name</th>
-                    <th>Location</th>
-                    <th>Time</th>
-                </tr>
-            </thead>
-            <tbody>
-            {% for h in hits %}
-                <tr>
-                    <td>{{ loop.index }}</td>
-                    <td><code>{{ h.phone }}</code></td>
-                    <td class="winner">{{ h.reward_type }}</td>
-                    <td class="amount">₹{{ h.reward_amount }}</td>
-                    <td>{{ h.store_name }}</td>
-                    <td>{{ h.retailer_name }}</td>
-                    <td>{{ h.city }}, {{ h.state }}</td>
-                    <td>{{ h.timestamp }}</td>
-                </tr>
-            {% endfor %}
-            </tbody>
-        </table>
-        {% else %}
-        <div class="empty">No hits yet. Start the scanner to begin checking!</div>
-        {% endif %}
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">🎯 <span class="bt">Gold Drop</span><small>Checker panel</small></div>
+        <nav class="side-nav">
+            <a href="/"><span class="ic">📊</span><span class="tx">Dashboard</span></a>
+            <a href="/manual"><span class="ic">✋</span><span class="tx">Manual</span></a>
+            <a href="/firebases"><span class="ic">🔥</span><span class="tx">Firebase</span></a>
+            <a href="/hits" class="active"><span class="ic">🏆</span><span class="tx">Hits</span></a>
+            <a href="/logs"><span class="ic">📋</span><span class="tx">Logs</span></a>
+            <a href="/settings"><span class="ic">⚙️</span><span class="tx">Settings</span></a>
+        </nav>
+        <div class="side-foot">Gold Drop Checker<br>Free plan · Render</div>
+    </aside>
+    <div class="main">
+        <header class="page-head">
+            <div class="eyebrow">Wins</div>
+            <h2>All wins</h2>
+            <p class="sub">Every reward the checker has caught, newest first in the table below.</p>
+        </header>
+        <div class="content">
+            {% if hits %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Phone</th>
+                        <th>Reward</th>
+                        <th>Amount</th>
+                        <th>Time</th>
+                        <th>Store</th>
+                        <th>Name</th>
+                        <th>Location</th>
+                        <th>#</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for h in hits %}
+                    <tr>
+                        <td><code>{{ h.phone }}</code></td>
+                        <td class="winner">{{ h.reward_type }}</td>
+                        <td class="amount">₹{{ h.reward_amount }}</td>
+                        <td>{{ h.timestamp }}</td>
+                        <td>{{ h.store_name }}</td>
+                        <td>{{ h.retailer_name }}</td>
+                        <td>{{ h.city }}, {{ h.state }}</td>
+                        <td>{{ loop.index }}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty">No hits yet. Start the scanner to begin checking!</div>
+            {% endif %}
+            <div class="hits-foot">
+                <h2>🏆 Hits ({{ hits|length }})</h2>
+                <p>Wins are sent to Telegram as soon as they land.</p>
+            </div>
+        </div>
     </div>
+</div>
 </body>
 </html>

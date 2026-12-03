@@ -6,24 +6,33 @@
     <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
-.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
-.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
-.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
-.navbar a:hover { color: #2b2b28; }
-.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
-.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
-h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
-.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.app { display: flex; min-height: 100vh; }
+.sidebar { width: 236px; flex: 0 0 236px; background: #fff; border-right: 1px solid #e5e1db; padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.brand { font-size: 17px; font-weight: 700; color: #5c6b4f; padding: 4px 12px; }
+.brand small { display: block; font-size: 11px; color: #a39d92; font-weight: 500; margin-top: 2px; }
+.side-nav { margin-top: 20px; display: flex; flex-direction: column; gap: 3px; }
+.side-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px; color: #8a857c; text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent; }
+.side-nav a:hover { color: #2b2b28; background: #f4f2ef; }
+.side-nav a.active { color: #5c6b4f; background: #eef1ea; border-left-color: #7c8a6d; }
+.side-nav .ic { font-size: 16px; width: 20px; text-align: center; }
+.side-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 11px; line-height: 1.6; color: #b0aa9e; border-top: 1px solid #efede9; }
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.page-head { padding: 30px 36px 0; }
+.eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #a39d92; margin-bottom: 6px; }
+.page-head h2 { font-size: 28px; font-weight: 600; line-height: 1.2; }
+.page-head .sub { color: #8a857c; font-size: 13px; margin-top: 6px; max-width: 640px; }
+.content { padding: 26px 36px 130px; width: 100%; }
+.btn { padding: 9px 18px; border-radius: 999px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
 .btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
 .btn-sm { padding: 6px 12px; font-size: 12px; }
-.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-xs { padding: 4px 10px; font-size: 11px; }
 .btn-accent { background: #7c8a6d; color: #fff; }
 .btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
 .btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
 .btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
 .btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
 .btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
-.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
 .form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
 .form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
 input, select, textarea { font-family: inherit; }
@@ -32,56 +41,84 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
 .d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
 .align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
 .justify-content-end { justify-content: flex-end; }
-
-.card { background: #fff; border-radius: 6px; padding: 22px; border: 1px solid #e5e1db; margin-bottom: 20px; }
-.card h3 { color: #2b2b28; margin-bottom: 14px; font-size: 16px; font-weight: 600; }
-input { width: 100%; padding: 10px 12px; background: #fff; color: #2b2b28; border: 1px solid #ddd8d1; border-radius: 4px; font-size: 15px; }
+.card { background: #fff; border-radius: 10px; padding: 22px; border: 1px solid #e5e1db; margin-bottom: 20px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px; flex-wrap: wrap; }
+.card h3 { color: #2b2b28; font-size: 16px; font-weight: 600; }
+input { width: 100%; padding: 10px 12px; background: #fff; color: #2b2b28; border: 1px solid #ddd8d1; border-radius: 8px; font-size: 15px; }
 .row { display: flex; gap: 12px; align-items: flex-end; } .row > div { flex: 1; }
 #msg { margin-top: 14px; font-size: 14px; white-space: pre-wrap; }
-#win { display: none; margin-top: 20px; background: #eef1ea; border: 1px solid #d5dcd0; border-radius: 6px; padding: 20px; }
-#win h2 { color: #5c6b4f; margin-bottom: 10px; }
-#win pre { background: #f4f2ef; padding: 14px; border: 1px solid #e5e1db; border-radius: 4px; overflow: auto; font-size: 12px; color: #2b2b28; }
+#win { display: none; margin-bottom: 20px; background: #eef1ea; border: 1px solid #d5dcd0; border-radius: 10px; padding: 20px; }
+#win h2 { color: #5c6b4f; margin-bottom: 10px; font-size: 22px; }
+#win pre { background: #f4f2ef; padding: 14px; border: 1px solid #e5e1db; border-radius: 8px; overflow: auto; font-size: 12px; color: #2b2b28; }
 .small { color: #8a857c; font-size: 12px; margin-top: 6px; }
+.manual-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 20px; align-items: start; }
+.phone-row { display: flex; gap: 10px; align-items: stretch; }
+.phone-row input { flex: 1; }
+.phone-row .btn { flex: 0 0 auto; align-self: center; }
+@media (max-width: 900px) { .manual-grid { grid-template-columns: 1fr; } .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
     </style>
 </head>
 <body>
-    <nav class="navbar">
-        <h1>Gold Drop Checker</h1>
-        <a href="/">Dashboard</a>
-        <a href="/logs">Logs</a>
-        <a href="/hits">Hits</a>
-        <a href="/firebases">Firebase</a>
-        <a href="/settings">Settings</a>
-        <a href="/manual" class="active">Manual</a>
-    </nav>
-    <div class="container">
-        <div class="card">
-            <h3>✋ Manual runner</h3>
-            <p class="small" style="margin-bottom:16px;">Runs independently of the automatic instances. It creates its own session, buys one captcha token, registers the number and asks you for the OTP. Win results appear here and are sent to Telegram. No device or used-number caches are touched.</p>
-            <label>Mobile number</label>
-            <input type="text" id="phone" placeholder="10-digit mobile number" maxlength="10">
-            <button class="btn" onclick="startManual()">📤 Get OTP</button>
-            <div id="msg"></div>
-        </div>
-
-        <div class="card" id="otpCard" style="display:none;">
-            <h3>🔐 Verify OTP</h3>
-            <div class="row">
-                <div>
-                    <label>6-digit OTP from the SMS</label>
-                    <input type="text" id="otp" maxlength="6" placeholder="000000">
+<div class="app">
+    <aside class="sidebar">
+        <div class="brand">🎯 <span class="bt">Gold Drop</span><small>Checker panel</small></div>
+        <nav class="side-nav">
+            <a href="/"><span class="ic">📊</span><span class="tx">Dashboard</span></a>
+            <a href="/manual" class="active"><span class="ic">✋</span><span class="tx">Manual</span></a>
+            <a href="/firebases"><span class="ic">🔥</span><span class="tx">Firebase</span></a>
+            <a href="/hits"><span class="ic">🏆</span><span class="tx">Hits</span></a>
+            <a href="/logs"><span class="ic">📋</span><span class="tx">Logs</span></a>
+            <a href="/settings"><span class="ic">⚙️</span><span class="tx">Settings</span></a>
+        </nav>
+        <div class="side-foot">Gold Drop Checker<br>Free plan · Render</div>
+    </aside>
+    <div class="main">
+        <header class="page-head">
+            <div class="eyebrow">One number, by hand</div>
+            <h2>Manual runner</h2>
+            <p class="sub">Enter a number on the right, verify its OTP on the left. The win shows up at the top when it lands.</p>
+        </header>
+        <div class="content">
+            <div class="manual-grid">
+                <div class="col-left">
+                    <div id="win">
+                        <h2>🏆 WIN</h2>
+                        <div id="winMeta"></div>
+                        <pre id="winJson"></pre>
+                    </div>
+                    <div class="card" id="otpCard" style="display:none;">
+                        <div class="card-head">
+                            <h3>🔐 Verify OTP</h3>
+                            <button class="btn btn-red btn-sm" onclick="resetManual()">🧹 Reset</button>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label>6-digit OTP from the SMS</label>
+                                <input type="text" id="otp" maxlength="6" placeholder="000000">
+                            </div>
+                        </div>
+                        <div style="margin-top:14px;">
+                            <button class="btn btn-green" onclick="verifyManual()">✅ Verify</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-right">
+                    <div class="card">
+                        <h3>✋ Run one number</h3>
+                        <div style="height:14px;"></div>
+                        <label>Mobile number</label>
+                        <div class="phone-row">
+                            <input type="text" id="phone" placeholder="10-digit mobile number" maxlength="10">
+                            <button class="btn" onclick="startManual()">📤 Get OTP</button>
+                        </div>
+                        <div id="msg"></div>
+                        <p class="small" style="margin-top:16px;">Runs independently of the automatic instances. It creates its own session, buys one captcha token, registers the number and asks you for the OTP. Win results appear here and are sent to Telegram. No device or used-number caches are touched.</p>
+                    </div>
                 </div>
             </div>
-            <button class="btn btn-green" onclick="verifyManual()">✅ Verify</button>
-            <button class="btn btn-red" onclick="resetManual()">🧹 Reset</button>
-        </div>
-
-        <div id="win">
-            <h2>🏆 WIN</h2>
-            <div id="winMeta"></div>
-            <pre id="winJson"></pre>
         </div>
     </div>
+</div>
     <script>
         let sessionId = null;
         const msg = document.getElementById('msg');
