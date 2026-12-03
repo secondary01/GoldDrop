@@ -524,8 +524,8 @@ def _tg_main_keyboard():
         [btn("▶️ Start All", "startall"), btn("⏹ Stop All", "stopall")],
         [btn("📋 Logs", "logs"), btn("🎯 Hits", "hits")],
         [btn("⚙️ Settings", "settings"), btn("🌐 Proxy", "proxy")],
-        [btn("➕ Add Link", "addlink"), btn("🔑 Set Proxy", "setproxy")],
-        [btn("🏠 Home", "home")],
+        [btn("➕ Add Link", "addlink"), btn("📥 Bulk Add", "addlinks")],
+        [btn("🔑 Set Proxy", "setproxy"), btn("🏠 Home", "home")],
     ]}
 
 
@@ -605,6 +605,7 @@ def _tg_links_keyboard(links):
             row = []
     if row:
         kb.append(row)
+    kb.append([{"text": "📥 Bulk Add", "callback_data": "addlinks"}])
     kb.append([{"text": "⬅️ Back", "callback_data": "back"},
                {"text": "🏠 Home", "callback_data": "home"}])
     return {"inline_keyboard": kb}
@@ -743,10 +744,11 @@ def _mask_phone(phone):
 TG_HELP = (
     "<b>Gold Drop Checker</b>\n"
     "Tap a button below, use the keyboard under the message box, or type a command.\n"
-    "Add Link / Dashboard are on the menu above, or /addlink url / /dashboard.\n"
+    "Add Link / Bulk Add / Dashboard are on the menu above, or /addlink url / /addlinks / /dashboard.\n"
     "/status - links, instances, running, tries/wins today\n"
     "/links - list Firebase links\n"
-    "/addlink url - add a Firebase link and auto-start workers\n"
+    "/addlink url - add one (or more) Firebase link(s) and auto-start workers\n"
+    "/addlinks - add MANY Firebase links at once, one per line (/bulkadd works too)\n"
     "/instances - list worker instances\n"
     "/startall - start all workers\n"
     "/stopall - stop all workers\n"
@@ -756,7 +758,7 @@ TG_HELP = (
     "/setproxy url - save proxy to settings\n"
     "/clearproxy - remove saved proxy\n"
     "/settings - non-secret settings\n"
-    "/cancel - cancel Add Link / Set Proxy input"
+    "/cancel - cancel Add Link / Bulk Add / Set Proxy input"
 )
 
 
@@ -886,23 +888,35 @@ def _tg_handle_command(text, chat_id):
     if cmd == "/dashboard":
         return "Dashboard: %s" % _TG_DASHBOARD_URL
 
-    if cmd == "/addlink":
-        if not arg.startswith("http"):
-            return "Usage: /addlink https://your-firebase-db-url"
-        url = arg.rstrip("/")
-        urls = load_firebase_links()
-        if url in urls:
-            return "Link already added (%d links total)." % len(urls)
-        urls.append(url)
-        with open(LINKS_FILE, "w", encoding="utf-8") as handle:
-            handle.write("\n".join(urls))
-        log("TG: Firebase link added via bot (%s)" % _mask_link(url))
-        made = auto_bootstrap()
-        start_all_instances()
+    if cmd in ("/addlink", "/addlinks", "/bulkadd"):
+        # /addlink accepts one URL or a pasted list (same message); /addlinks
+        # and /bulkadd are the bulk form. All share add_firebase_links_bulk.
+        if not arg:
+            return ("Usage: /addlinks then paste all Firebase links, "
+                    "one per line — or /addlink https://your-firebase-db-url")
+        result = add_firebase_links_bulk(arg)
+        if not result["added"] and not result["duplicates"]:
+            bad = ", ".join(result["invalid"][:3])
+            return ("No valid Firebase URL found in that message.%s"
+                    % (" Skipped: %s" % bad if bad else "")
+                    + " Paste links one per line, each starting with http(s).")
+        if result["added"]:
+            for url in result["added_urls"]:
+                log("TG: Firebase link added via bot (%s)" % _mask_link(url))
+            made = rebalance_instances()
+            log("TG: bulk add — %d new, %d duplicates, %d invalid, "
+                "%d total, re-sharded: %s"
+                % (result["added"], result["duplicates"],
+                   len(result["invalid"]), result["count"], made))
+        else:
+            made = False
+            log("TG: bulk add — 0 new (%d duplicates), %d total"
+                % (result["duplicates"], result["count"]))
         running = sorted(str(k) for k, v in RUNNING_FLAGS.items() if v)
-        return ("Link saved (%d total). Instances auto-created: %s. "
-                "Running: %s" % (len(urls), "yes" if made else "no",
-                                 ", ".join(running) if running else "none"))
+        if not result["added"]:
+            return ("All %d link(s) already added (%d total)."
+                    % (result["duplicates"], result["count"]))
+        return _bulk_add_report(result, made, running)
 
     if cmd == "/startall":
         if not load_instances():
@@ -993,6 +1007,12 @@ def _tg_handle_callback(update):
         show("Proxy URL bhejo (http://user:pass@host:port):",
              _tg_cancel_keyboard(), ensure_kb=False)
         return
+    if data == "addlinks":
+        _tg_set_pending(chat_id, "addlinks")
+        show("Saare Firebase links paste karo — ek line me ek link "
+             "(plain URLs ya Nexus 'URL:' blocks, jitne chahe):",
+             _tg_cancel_keyboard(), ensure_kb=False)
+        return
     if data.startswith("link:"):
         # Per-link detail, Gdx browse style: tap a link to open it.
         try:
@@ -1076,6 +1096,14 @@ def _tg_handle_pending_input(text, chat_id):
             return ("Link save nahi hua - URL http(s) se shuru hona chahiye. "
                     "Dobara Add Link dabao aur sahi Firebase URL bhejo.")
         reply = _tg_handle_command("/addlink " + value, chat_id)
+    elif kind == "addlinks":
+        # Bulk paste: the whole next message (many lines) is the list.
+        # add_firebase_links_bulk reports added / duplicates / invalid.
+        if "http" not in value:
+            return ("Koi valid Firebase URL nahi mila - links ek line me "
+                    "ek, http(s) se shuru hone chahiye. Dobara Bulk Add "
+                    "dabao aur sahi list bhejo.")
+        reply = _tg_handle_command("/addlinks " + value, chat_id)
     elif kind == "setproxy":
         if "://" not in value:
             return ("Proxy save nahi hua - URL me :// hona chahiye, "
@@ -1134,6 +1162,12 @@ def _tg_handle_update(update):
     if cmd == "/addlink" and len(parts) < 2:
         _tg_set_pending(chat_id, "addlink")
         _tg_reply(chat_id, "Firebase link bhejo (https://...firebaseio.com):",
+                  reply_markup=_tg_cancel_keyboard())
+        return
+    if cmd in ("/addlinks", "/bulkadd") and len(parts) < 2:
+        _tg_set_pending(chat_id, "addlinks")
+        _tg_reply(chat_id, "Saare Firebase links paste karo — ek line me "
+                           "ek link (plain URLs ya Nexus 'URL:' blocks):",
                   reply_markup=_tg_cancel_keyboard())
         return
     if cmd == "/setproxy" and len(parts) < 2:
@@ -1231,6 +1265,70 @@ def load_firebase_links():
             return parse_firebase_links(handle.read())
     except Exception:
         return []
+
+
+def add_firebase_links_bulk(raw):
+    """Append many Firebase URLs at once (one per line, space-separated,
+    or Nexus 'URL: <db>' blocks). Existing links are NEVER wiped.
+
+    Returns a dict: added (count), duplicates (count), invalid (list of
+    the non-URL lines that were skipped, truncated), count (total links
+    now). Only genuinely new, valid URLs are written to link.txt."""
+    existing = load_firebase_links()
+    existing_set = set(existing)
+    candidates = parse_firebase_links(raw)
+    added_urls = []
+    duplicates = 0
+    for url in candidates:
+        if url in existing_set:
+            duplicates += 1
+        else:
+            added_urls.append(url)
+            existing_set.add(url)
+    # Lines that parse_firebase_links ignored: non-empty lines that are
+    # not a URL (after stripping an optional "URL:" prefix).
+    invalid = []
+    text = raw
+    if isinstance(text, list):
+        text = "\n".join(str(x) for x in text)
+    for line in str(text or "").splitlines():
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.upper().startswith("URL:"):
+            stripped = stripped.split(":", 1)[1].strip()
+        if not stripped.startswith("http"):
+            if stripped[:80] not in invalid:
+                invalid.append(stripped[:80])
+    if added_urls:
+        urls = existing + added_urls
+        with open(LINKS_FILE, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(urls))
+    return {"added": len(added_urls), "added_urls": added_urls,
+            "duplicates": duplicates, "invalid": invalid,
+            "count": len(existing) + len(added_urls)}
+
+
+def _bulk_add_report(result, resharded, running):
+    """One Telegram/dashboard-friendly summary for a bulk add."""
+    lines = ["✅ Added %d new link(s) — %d total."
+             % (result["added"], result["count"])]
+    if result["duplicates"]:
+        lines.append("Duplicates skipped: %d" % result["duplicates"])
+    if result["invalid"]:
+        shown = result["invalid"][:5]
+        lines.append("Invalid lines skipped (%d): %s"
+                     % (len(result["invalid"]),
+                        ", ".join(shown)))
+        if len(result["invalid"]) > 5:
+            lines.append("…and %d more invalid line(s)."
+                         % (len(result["invalid"]) - 5))
+    if result["added"]:
+        lines.append("Workers re-sharded over all links: %s"
+                     % ("yes" if resharded else "no"))
+        lines.append("Running: %s"
+                     % (", ".join(running) if running else "none"))
+    return "\n".join(lines)
 
 
 def save_hit(hit):
@@ -3310,6 +3408,28 @@ def api_add_link():
     return jsonify({"status": "saved", "count": len(urls)})
 
 
+@app.route("/api/add-links", methods=["POST"])
+def api_add_links():
+    """Bulk add: APPEND many Firebase URLs (one per line, or Nexus
+    'URL:' blocks) without wiping existing links. Re-shards workers
+    over all links when new ones were added."""
+    raw = (request.json or {}).get("links", "")
+    result = add_firebase_links_bulk(raw)
+    resharded = False
+    if result["added"]:
+        resharded = rebalance_instances()
+        log("Dashboard: bulk add — %d new, %d duplicates, %d invalid, "
+            "%d total, re-sharded: %s"
+            % (result["added"], result["duplicates"],
+               len(result["invalid"]), result["count"], resharded))
+    return jsonify({"status": "saved" if result["added"] else "no_new",
+                    "added": result["added"],
+                    "duplicates": result["duplicates"],
+                    "invalid": result["invalid"],
+                    "count": result["count"],
+                    "resharded": resharded})
+
+
 def auto_bootstrap():
     """On first boot, divide the link list into shards and save them."""
     links = load_firebase_links()
@@ -3343,6 +3463,39 @@ def start_all_instances():
         )
         ACTIVE_THREADS[inst_id] = t
         t.start()
+
+
+def rebalance_instances():
+    """Stop running workers, re-shard ALL links (old + newly added) across
+    fresh instances, and start them. Call after links are added when
+    instances already exist — auto_bootstrap() alone only creates
+    instances when none exist, so without this the new links would never
+    be covered. Mirrors the dashboard auto_divide stop-then-divide
+    pattern. Returns True if instances were (re)created and started."""
+    had = load_instances()
+    if had:
+        for k in list(RUNNING_FLAGS.keys()):
+            RUNNING_FLAGS[k] = False
+        # Let in-flight workers notice the flag and exit (they check it
+        # per device/phone); don't wait forever — a worker blocked in a
+        # network call exits on its next check, and phone claims are
+        # guarded by CLAIMED_NUMBERS, so a slow exit can only re-scan.
+        deadline = time.time() + 3
+        while time.time() < deadline:
+            alive = [t for t in list(ACTIVE_THREADS.values())
+                     if t is not None and t.is_alive()]
+            if not alive:
+                break
+            time.sleep(0.2)
+        for k in list(RUNNING_FLAGS.keys()):
+            RUNNING_FLAGS.pop(k, None)
+        save_instances([])
+        log("Workers stopped, re-sharding %d links"
+            % len(load_firebase_links()))
+    made = auto_bootstrap()
+    if made:
+        start_all_instances()
+    return made
 
 
 def bootstrap_watcher():

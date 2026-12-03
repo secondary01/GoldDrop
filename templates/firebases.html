@@ -208,6 +208,17 @@ textarea:focus { border-color: var(--accent2); box-shadow: 0 0 0 3px var(--accen
                 <textarea id="links">{% for idx, link in links %}{{ link }}
 {% endfor %}</textarea>
             </div>
+            <div class="panel" id="gd-bulk-add">
+                <div class="panel-header"><h3><span class="gd-ico">📥</span>Bulk Add — many links at once</h3><span class="count-chip" id="gd-bulk-count">0 links pasted</span></div>
+                <div class="panel-body">
+                    <p class="info">Paste all Firebase links, one per line. Plain URLs and Nexus "URL:" export blocks both work. New links are ADDED — existing links are never wiped, duplicates are skipped, and workers are re-sharded over all links.</p>
+                    <textarea id="bulk-links" placeholder="https://your-db-1.firebaseio.com&#10;https://your-db-2.firebaseio.com" style="height:140px;" oninput="gdBulkCount()"></textarea>
+                    <div class="d-flex gap-12" style="margin-top:12px; flex-wrap:wrap;">
+                        <button class="btn" onclick="bulkAddLinks()">📥 Add all</button>
+                        <button class="btn btn-ghost" onclick="document.getElementById('bulk-links').value=''; gdBulkCount();">Clear</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -282,6 +293,31 @@ function gdToggleSecret(btn) {
             }).then(r=>r.json()).then(d=>{
                 if (d.status === 'success') { gdNoteAfterReload('✅ Link added. Total: ' + d.count, 'success'); location.reload(); }
                 else { gdSetLoading(btn, false); gdToast(d.message || 'Could not add that link.', 'error'); }
+            }).catch(()=>{ gdSetLoading(btn, false); gdToast('❌ Could not add — server unreachable.', 'error'); });
+        }
+        function gdBulkCount() {
+            var v = document.getElementById('bulk-links').value;
+            var n = v.split(/\n/).filter(function(x){ return x.trim().indexOf('http') === 0; }).length;
+            var el = document.getElementById('gd-bulk-count');
+            if (el) el.textContent = n + (n === 1 ? ' link pasted' : ' links pasted');
+        }
+        function bulkAddLinks() {
+            var links = document.getElementById('bulk-links').value;
+            if (!links.trim()) { gdToast('Paste at least one Firebase URL first.', 'warn'); return; }
+            var btn = document.activeElement; gdSetLoading(btn, true);
+            fetch('/api/add-links', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({links})
+            }).then(r=>r.json()).then(d=>{
+                if (d.status === 'saved' || d.status === 'no_new') {
+                    var msg = '✅ Added ' + d.added + ' new link(s) — ' + d.count + ' total.';
+                    if (d.duplicates) msg += ' ' + d.duplicates + ' duplicate(s) skipped.';
+                    if (d.invalid && d.invalid.length) msg += ' ' + d.invalid.length + ' invalid line(s) skipped.';
+                    if (d.resharded) msg += ' Workers re-sharded.';
+                    gdNoteAfterReload(msg, d.added ? 'success' : 'warn');
+                    location.reload();
+                } else { gdSetLoading(btn, false); gdToast(d.message || 'Could not add those links.', 'error'); }
             }).catch(()=>{ gdSetLoading(btn, false); gdToast('❌ Could not add — server unreachable.', 'error'); });
         }
     </script>
