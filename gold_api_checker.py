@@ -473,6 +473,13 @@ def _tg_admin_chat_id():
     return str(get_setting("tg_chat_id", str) or "").strip()
 
 
+# Live dashboard URL for the "Open Dashboard" web_app button (Gdx-style
+# top row). Overridable via DASHBOARD_URL env; the default is this
+# service's public Render URL, not a secret.
+_TG_DASHBOARD_URL = (os.environ.get("DASHBOARD_URL", "") or "").strip() \
+    or "https://golddrop-9t9i.onrender.com"
+
+
 def _tg_post(method, payload, timeout=25):
     token = _tg_token()
     if not token:
@@ -501,17 +508,89 @@ def _tg_reply(chat_id, text, reply_markup=None):
 
 
 def _tg_main_keyboard():
-    """Inline buttons shown under /start and after every bot action."""
+    """Gdx-style main menu: single web_app top row, emoji buttons two
+    per row, Home at the bottom. Instances / Clear Proxy are still
+    reachable via /instances and /clearproxy (and from the Proxy view)."""
     def btn(text, data):
         return {"text": text, "callback_data": data}
     return {"inline_keyboard": [
-        [btn("Status", "status"), btn("Links", "links")],
-        [btn("Instances", "instances"), btn("Start All", "startall")],
-        [btn("Stop All", "stopall"), btn("Logs", "logs")],
-        [btn("Hits", "hits"), btn("Settings", "settings")],
-        [btn("Proxy", "proxy"), btn("Add Link", "addlink")],
-        [btn("Set Proxy", "setproxy"), btn("Clear Proxy", "clearproxy")],
+        [{"text": "📱 Open Dashboard", "web_app": {"url": _TG_DASHBOARD_URL}}],
+        [btn("📊 Status", "status"), btn("🔗 Links", "links")],
+        [btn("▶️ Start All", "startall"), btn("⏹ Stop All", "stopall")],
+        [btn("📋 Logs", "logs"), btn("🎯 Hits", "hits")],
+        [btn("⚙️ Settings", "settings"), btn("🌐 Proxy", "proxy")],
+        [btn("➕ Add Link", "addlink"), btn("🔑 Set Proxy", "setproxy")],
+        [btn("🏠 Home", "home")],
     ]}
+
+
+def _tg_nav_keyboard():
+    """Bottom navigation for detail views, Gdx browse style."""
+    return {"inline_keyboard": [
+        [{"text": "⬅️ Back", "callback_data": "back"},
+         {"text": "🏠 Home", "callback_data": "home"}],
+    ]}
+
+
+def _tg_links_keyboard(links):
+    """One tappable button per Firebase link (host only), 2 per row,
+    then Back / Home — like Gdx browse_view()."""
+    kb = []
+    row = []
+    for i, url in enumerate(links):
+        row.append({"text": _mask_link(url),
+                    "callback_data": "link:%d" % i})
+        if len(row) == 2:
+            kb.append(row)
+            row = []
+    if row:
+        kb.append(row)
+    kb.append([{"text": "⬅️ Back", "callback_data": "back"},
+               {"text": "🏠 Home", "callback_data": "home"}])
+    return {"inline_keyboard": kb}
+
+
+def _tg_instances_keyboard(instances):
+    """One tappable button per worker instance, 2 per row, then Back / Home."""
+    kb = []
+    row = []
+    for inst in instances:
+        state = "▶️" if RUNNING_FLAGS.get(str(inst.get("id")), False) else "⏹"
+        row.append({"text": "%s #%s" % (state, inst.get("id")),
+                    "callback_data": "inst:%s" % inst.get("id")})
+        if len(row) == 2:
+            kb.append(row)
+            row = []
+    if row:
+        kb.append(row)
+    kb.append([{"text": "⬅️ Back", "callback_data": "back"},
+               {"text": "🏠 Home", "callback_data": "home"}])
+    return {"inline_keyboard": kb}
+
+
+def _tg_edit_message(chat_id, message_id, text, reply_markup=None):
+    """Edit a message in place, Gdx edit() style. Returns True if the
+    message now shows the new text — including when Telegram says
+    'message is not modified'. Returns False only when the edit really
+    failed, so the caller can fall back to a fresh message."""
+    if not message_id:
+        return False
+    payload = {
+        "chat_id": chat_id,
+        "message_id": message_id,
+        "text": text[:4000],
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    data = _tg_post("editMessageText", payload)
+    if data and data.get("ok"):
+        return True
+    desc = str((data or {}).get("description", ""))
+    if "message is not modified" in desc:
+        return True
+    return False
 
 
 def _tg_cancel_keyboard():
@@ -792,7 +871,9 @@ def _tg_handle_command(text, chat_id):
 
 
 def _tg_handle_callback(update):
-    """Inline-button tap. Admin-only; others get no reply at all."""
+    """Inline-button tap. Admin-only; others get no reply at all.
+    Gdx edit() style: the tapped message is EDITED in place; a fresh
+    message is sent only if the edit really fails."""
     cb = update.get("callback_query") or {}
     msg = cb.get("message") or {}
     chat = msg.get("chat") or {}
@@ -803,20 +884,63 @@ def _tg_handle_callback(update):
     # Answer promptly so Telegram clears the spinner on the button.
     if cb.get("id"):
         _tg_post("answerCallbackQuery", {"callback_query_id": cb.get("id")})
+    message_id = msg.get("message_id")
     data = str(cb.get("data") or "").strip().lower()
+
+    def show(text, keyboard):
+        """Edit the tapped message; fresh message only if edit fails."""
+        if not _tg_edit_message(chat_id, message_id, text, keyboard):
+            _tg_reply(chat_id, text, reply_markup=keyboard)
+
+    if data in ("home", "back"):
+        show(TG_HELP, _tg_main_keyboard())
+        return
     if data == "cancel":
         _tg_clear_pending(chat_id)
-        _tg_reply_keyboard(chat_id, "Cancelled.")
+        show("Cancelled.", _tg_main_keyboard())
         return
     if data == "addlink":
         _tg_set_pending(chat_id, "addlink")
-        _tg_reply(chat_id, "Firebase link bhejo (https://...firebaseio.com):",
-                  reply_markup=_tg_cancel_keyboard())
+        show("Firebase link bhejo (https://...firebaseio.com):",
+             _tg_cancel_keyboard())
         return
     if data == "setproxy":
         _tg_set_pending(chat_id, "setproxy")
-        _tg_reply(chat_id, "Proxy URL bhejo (http://user:pass@host:port):",
-                  reply_markup=_tg_cancel_keyboard())
+        show("Proxy URL bhejo (http://user:pass@host:port):",
+             _tg_cancel_keyboard())
+        return
+    if data.startswith("link:"):
+        # Per-link detail, Gdx browse style: tap a link to open it.
+        try:
+            idx = int(data.split(":", 1)[1])
+            url = load_firebase_links()[idx]
+        except (ValueError, IndexError):
+            show("Link nahi mila.", _tg_links_keyboard(load_firebase_links()))
+            return
+        text = ("<b>Firebase link #%d</b>\n%s\n\nTap Back to go back to "
+                "the links list." % (idx, html.escape(_mask_link(url))))
+        kb = {"inline_keyboard": [
+            [{"text": "⬅️ Back", "callback_data": "links"},
+             {"text": "🏠 Home", "callback_data": "home"}],
+        ]}
+        show(text, kb)
+        return
+    if data.startswith("inst:"):
+        inst_id = data.split(":", 1)[1]
+        inst = next((x for x in load_instances()
+                     if str(x.get("id")) == inst_id), None)
+        if inst is None:
+            show("Instance nahi mila.", _tg_instances_keyboard(load_instances()))
+            return
+        state = "Running" if RUNNING_FLAGS.get(inst_id, False) else "Stopped"
+        text = ("<b>Instance #%s</b>\nRange: %s-%s\nState: %s"
+                % (inst.get("id"), inst.get("start_idx"),
+                   inst.get("end_idx"), state))
+        kb = {"inline_keyboard": [
+            [{"text": "⬅️ Back", "callback_data": "instances"},
+             {"text": "🏠 Home", "callback_data": "home"}],
+        ]}
+        show(text, kb)
         return
     if data in ("status", "links", "instances", "startall", "stopall",
                 "logs", "hits", "settings", "proxy", "clearproxy"):
@@ -825,9 +949,34 @@ def _tg_handle_callback(update):
         except Exception as exc:
             log("TG callback error: %s" % exc, "ERROR")
             reply = "Command failed: %s" % html.escape(str(exc)[:200])
-        _tg_reply_keyboard(chat_id, reply)
+        if data == "links":
+            # List view: each link is its own tappable button.
+            links = load_firebase_links()
+            kb = _tg_links_keyboard(links) if links else _tg_nav_keyboard()
+            # Clear Proxy lives on the Proxy view; keep Links clean.
+            show(reply, kb)
+        elif data == "instances":
+            instances = load_instances()
+            kb = _tg_instances_keyboard(instances) if instances \
+                else _tg_nav_keyboard()
+            show(reply, kb)
+        elif data == "proxy":
+            # Proxy view keeps Clear Proxy reachable as a button.
+            kb = {"inline_keyboard": [
+                [{"text": "🔑 Set Proxy", "callback_data": "setproxy"},
+                 {"text": "🧹 Clear Proxy", "callback_data": "clearproxy"}],
+                [{"text": "⬅️ Back", "callback_data": "back"},
+                 {"text": "🏠 Home", "callback_data": "home"}],
+            ]}
+            show(reply, kb)
+        elif data in ("startall", "stopall", "clearproxy"):
+            # Action results go back to the main menu.
+            show(reply, _tg_main_keyboard())
+        else:
+            # Detail views (Status / Logs / Hits / Settings): Back / Home.
+            show(reply, _tg_nav_keyboard())
         return
-    _tg_reply_keyboard(chat_id, "Unknown button.\n" + TG_HELP)
+    show("Unknown button.\n" + TG_HELP, _tg_main_keyboard())
 
 
 def _tg_handle_pending_input(text, chat_id):
