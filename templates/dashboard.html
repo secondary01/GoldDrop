@@ -5,73 +5,66 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gold Drop Checker - Dashboard</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; }
-        .navbar { background: #1e293b; padding: 16px 24px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #334155; }
-        .navbar h1 { font-size: 20px; color: #38bdf8; margin: 0; }
-        .navbar a { color: #94a3b8; text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: all 0.2s; }
-        .navbar a:hover, .navbar a.active { color: #e2e8f0; background: #334155; }
-        .container { max-width: 1200px; margin: 32px auto; padding: 0 24px; }
-        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
-        .stat-card { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; }
-        .stat-card h3 { color: #94a3b8; font-size: 14px; margin-bottom: 8px; }
-        .stat-card .value { font-size: 36px; font-weight: bold; }
-        .stat-card .value.green { color: #4ade80; }
-        .stat-card .value.blue { color: #38bdf8; }
-        .stat-card .value.yellow { color: #facc15; }
-        .stat-card .value.red { color: #f87171; }
-        
-        /* Layout Grid */
-        .grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
-        .panel { background: #1e293b; border-radius: 12px; border: 1px solid #334155; overflow: hidden; margin-bottom: 24px; }
-        .panel-header { padding: 16px 20px; border-bottom: 1px solid #334155; background: #0f172a; display: flex; justify-content: space-between; align-items: center; }
-        .panel-header h3 { font-size: 16px; color: #f8fafc; }
-        .panel-body { padding: 20px; }
-        
-        .table { width: 100%; border-collapse: collapse; text-align: left; }
-        .table th, .table td { padding: 12px; border-bottom: 1px solid #334155; }
-        .table th { color: #94a3b8; font-weight: 500; font-size: 13px; }
-        .table td { font-size: 14px; }
-        .table tbody tr:last-child td { border-bottom: none; }
-        
-        .d-flex { display: flex; }
-        .gap-8 { gap: 8px; }
-        .gap-12 { gap: 12px; }
-        .align-items-center { align-items: center; }
-        .align-items-end { align-items: flex-end; }
-        
-        .btn { padding: 8px 16px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: white; }
-        .btn-accent { background: #38bdf8; color: #0f172a; }
-        .btn-accent:hover { background: #0ea5e9; }
-        .btn-go { background: #22c55e; }
-        .btn-go:hover { background: #16a34a; }
-        .btn-stop { background: #ef4444; }
-        .btn-stop:hover { background: #dc2626; }
-        .btn-warn { background: #f59e0b; }
-        .btn-warn:hover { background: #d97706; }
-        .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
-        .btn-sm { padding: 6px 12px; font-size: 12px; }
-        
-        .form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-family: inherit; font-size: 14px; }
-        .form-control:focus, .form-select:focus { outline: none; border-color: #38bdf8; }
-        .form-label { display: block; margin-bottom: 6px; font-size: 12px; color: #94a3b8; }
-        
-        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 11px; }
-        .badge.running { background: #16a34a22; color: #4ade80; border: 1px solid #16a34a; }
-        .badge.stopped { background: #ef444422; color: #f87171; border: 1px solid #ef4444; }
-        .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-        
-        .log-preview { background: #0f172a; border-radius: 8px; padding: 12px; max-height: 400px; overflow-y: auto; font-family: 'Cascadia Code', monospace; font-size: 12px; line-height: 1.5; }
-        .log-preview div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid #1e293b; }
-        .log-preview .HIT { color: #4ade80; font-weight: bold; }
-        .log-preview .ERROR { color: #f87171; }
-        .log-preview .INFO { color: #94a3b8; }
-        hr { border: none; border-top: 1px solid #334155; margin: 20px 0; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
+.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
+.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
+.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
+.navbar a:hover { color: #2b2b28; }
+.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
+.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
+h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
+.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-accent { background: #7c8a6d; color: #fff; }
+.btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
+.btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
+.btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
+.btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
+.btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
+.form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
+input, select, textarea { font-family: inherit; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #7c8a6d; }
+hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
+.d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
+.align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
+.justify-content-end { justify-content: flex-end; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0; margin-bottom: 28px; border: 1px solid #e5e1db; background: #fff; border-radius: 6px; overflow: hidden; }
+.stat-card { background: #fff; padding: 18px 20px; border-right: 1px solid #e5e1db; }
+.stat-card:last-child { border-right: none; }
+.stat-card h3 { color: #8a857c; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+.stat-card .value { font-size: 28px; font-weight: 500; color: #2b2b28; }
+.stat-card .value.green { color: #5c6b4f; } .stat-card .value.blue { color: #2b2b28; }
+.stat-card .value.yellow { color: #a08c4a; } .stat-card .value.red { color: #b05548; }
+.grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+.panel { background: #fff; border-radius: 6px; border: 1px solid #e5e1db; overflow: hidden; margin-bottom: 24px; }
+.panel-header { padding: 14px 20px; border-bottom: 1px solid #e5e1db; background: #fff; display: flex; justify-content: space-between; align-items: center; }
+.panel-header h3 { font-size: 15px; font-weight: 600; color: #2b2b28; }
+.panel-body { padding: 20px; }
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th, .table td { padding: 10px 12px; border-bottom: 1px solid #efede9; }
+.table th { color: #8a857c; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.table td { font-size: 14px; }
+.table tbody tr:last-child td { border-bottom: none; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 11px; border: 1px solid #e5e1db; }
+.badge.running { background: #eef1ea; color: #5c6b4f; border-color: #d5dcd0; }
+.badge.stopped { background: #f6f2ef; color: #8a857c; border-color: #e5e1db; }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.log-preview { background: #f4f2ef; border: 1px solid #e5e1db; border-radius: 4px; padding: 12px; max-height: 400px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; }
+.log-preview div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid #efede9; }
+.log-preview .HIT { color: #5c6b4f; font-weight: 600; }
+.log-preview .ERROR { color: #b05548; } .log-preview .INFO { color: #8a857c; }
+@media (max-width: 800px) { .grid-layout { grid-template-columns: 1fr; } .navbar { flex-wrap: wrap; gap: 12px; } }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <h1>🎯 Gold Drop Checker</h1>
+        <h1>Gold Drop Checker</h1>
         <a href="/" class="active">Dashboard</a>
         <a href="/logs">Logs</a>
         <a href="/hits">Hits</a>
@@ -135,8 +128,8 @@
                             <tbody>
                                 {% for inst in instances %}
                                 <tr>
-                                    <td style="font-weight:600; color:#38bdf8;">#{{ inst.id }}</td>
-                                    <td style="color: #94a3b8;">{{ inst.start_idx }} — {{ inst.end_idx }}</td>
+                                    <td style="font-weight:600; color:#5c6b4f;">#{{ inst.id }}</td>
+                                    <td style="color: #8a857c;">{{ inst.start_idx }} — {{ inst.end_idx }}</td>
                                     <td>
                                         {% if inst.status == 'Running' %}
                                         <span class="badge running"><span class="dot"></span> Running</span>
@@ -165,7 +158,7 @@
                             </tbody>
                         </table>
                         {% else %}
-                        <p style="color: #64748b; text-align:center; padding: 20px 0; margin:0;">No instances. Create one below or use Auto Create.</p>
+                        <p style="color: #8a857c; text-align:center; padding: 20px 0; margin:0;">No instances. Create one below or use Auto Create.</p>
                         {% endif %}
 
                         <hr>

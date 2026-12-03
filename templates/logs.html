@@ -4,25 +4,44 @@
     <meta charset="UTF-8">
     <title>Gold Drop Checker - Logs</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; }
-        .navbar { background: #1e293b; padding: 16px 24px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #334155; }
-        .navbar h1 { font-size: 20px; color: #38bdf8; }
-        .navbar a { color: #94a3b8; text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: all 0.2s; }
-        .navbar a:hover, .navbar a.active { color: #e2e8f0; background: #334155; }
-        .container { max-width: 1200px; margin: 24px auto; padding: 0 24px; }
-        .log-box { background: #1e293b; border-radius: 12px; padding: 16px; border: 1px solid #334155; font-family: 'Cascadia Code', monospace; font-size: 13px; max-height: 80vh; overflow-y: auto; }
-        .log-box div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; }
-        .WIN { color: #22c55e; font-weight: bold; }
-        .NOREWARD { color: #fbbf24; }
-        .HIT { color: #38bdf8; font-weight: bold; }
-        .ERROR { color: #f87171; }
-        .INFO { color: #94a3b8; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
+.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
+.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
+.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
+.navbar a:hover { color: #2b2b28; }
+.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
+.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
+h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
+.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-accent { background: #7c8a6d; color: #fff; }
+.btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
+.btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
+.btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
+.btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
+.btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
+.form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
+input, select, textarea { font-family: inherit; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #7c8a6d; }
+hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
+.d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
+.align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
+.justify-content-end { justify-content: flex-end; }
+
+.log-box { background: #fff; border-radius: 6px; padding: 16px; border: 1px solid #e5e1db; font-family: ui-monospace, monospace; font-size: 13px; max-height: 80vh; overflow-y: auto; }
+.log-box div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; }
+.WIN { color: #5c6b4f; font-weight: 600; } .NOREWARD { color: #a08c4a; }
+.HIT { color: #5c6b4f; font-weight: 600; } .ERROR { color: #b05548; } .INFO { color: #8a857c; }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <h1>🎯 Gold Drop Checker</h1>
+        <h1>Gold Drop Checker</h1>
         <a href="/">Dashboard</a>
         <a href="/logs" class="active">Logs</a>
         <a href="/hits">Hits</a>

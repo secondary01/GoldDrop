@@ -4,34 +4,49 @@
     <meta charset="UTF-8">
     <title>Gold Drop Checker - Manual</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; }
-        .navbar { background: #1e293b; padding: 16px 24px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #334155; }
-        .navbar h1 { font-size: 20px; color: #38bdf8; }
-        .navbar a { color: #94a3b8; text-decoration: none; padding: 6px 12px; border-radius: 6px; }
-        .navbar a:hover, .navbar a.active { color: #e2e8f0; background: #334155; }
-        .container { max-width: 720px; margin: 24px auto; padding: 0 24px; }
-        .card { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; margin-bottom: 24px; }
-        .card h3 { color: #38bdf8; margin-bottom: 16px; font-size: 18px; }
-        label { display: block; color: #94a3b8; font-size: 13px; margin-bottom: 6px; }
-        input { width: 100%; padding: 11px 14px; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px; font-size: 15px; }
-        input:focus { outline: none; border-color: #38bdf8; }
-        .btn { padding: 10px 22px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; background: #38bdf8; color: #0f172a; margin-top: 14px; }
-        .btn:hover { filter: brightness(1.1); }
-        .btn-green { background: #22c55e; }
-        .btn-red { background: #ef4444; color: #fff; }
-        .row { display: flex; gap: 12px; align-items: flex-end; }
-        .row > div { flex: 1; }
-        #msg { margin-top: 14px; font-size: 14px; white-space: pre-wrap; }
-        #win { display: none; margin-top: 20px; background: #14532d; border: 1px solid #22c55e; border-radius: 12px; padding: 20px; }
-        #win h2 { color: #4ade80; margin-bottom: 10px; }
-        #win pre { background: #0f172a; padding: 14px; border-radius: 8px; overflow: auto; font-size: 12px; color: #86efac; }
-        .small { color: #64748b; font-size: 12px; margin-top: 6px; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
+.navbar { background: #ffffff; padding: 14px 28px; display: flex; align-items: center; gap: 28px; border-bottom: 1px solid #e5e1db; }
+.navbar h1 { font-size: 16px; font-weight: 600; color: #5c6b4f; letter-spacing: .01em; }
+.navbar a { color: #8a857c; text-decoration: none; padding: 4px 2px; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; }
+.navbar a:hover { color: #2b2b28; }
+.navbar a.active { color: #5c6b4f; border-bottom: 2px solid #7c8a6d; }
+.container { max-width: 1080px; margin: 28px auto; padding: 0 24px; }
+h2 { font-size: 20px; font-weight: 600; color: #2b2b28; }
+.btn { padding: 8px 16px; border-radius: 4px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
+.btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+.btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+.btn-accent { background: #7c8a6d; color: #fff; }
+.btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
+.btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
+.btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
+.btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
+.btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
+.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 4px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
+.form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
+.form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
+input, select, textarea { font-family: inherit; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #7c8a6d; }
+hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
+.d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
+.align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
+.justify-content-end { justify-content: flex-end; }
+
+.card { background: #fff; border-radius: 6px; padding: 22px; border: 1px solid #e5e1db; margin-bottom: 20px; }
+.card h3 { color: #2b2b28; margin-bottom: 14px; font-size: 16px; font-weight: 600; }
+input { width: 100%; padding: 10px 12px; background: #fff; color: #2b2b28; border: 1px solid #ddd8d1; border-radius: 4px; font-size: 15px; }
+.row { display: flex; gap: 12px; align-items: flex-end; } .row > div { flex: 1; }
+#msg { margin-top: 14px; font-size: 14px; white-space: pre-wrap; }
+#win { display: none; margin-top: 20px; background: #eef1ea; border: 1px solid #d5dcd0; border-radius: 6px; padding: 20px; }
+#win h2 { color: #5c6b4f; margin-bottom: 10px; }
+#win pre { background: #f4f2ef; padding: 14px; border: 1px solid #e5e1db; border-radius: 4px; overflow: auto; font-size: 12px; color: #2b2b28; }
+.small { color: #8a857c; font-size: 12px; margin-top: 6px; }
     </style>
 </head>
 <body>
     <nav class="navbar">
-        <h1>🎯 Gold Drop Checker</h1>
+        <h1>Gold Drop Checker</h1>
         <a href="/">Dashboard</a>
         <a href="/logs">Logs</a>
         <a href="/hits">Hits</a>
@@ -73,34 +88,34 @@
         function say(text, color) { msg.textContent = text; msg.style.color = color; }
         function startManual() {
             const phone = document.getElementById('phone').value.trim();
-            say('Creating session and requesting OTP...', '#94a3b8');
+            say('Creating session and requesting OTP...', '#8a857c');
             fetch('/api/manual/start', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({phone: phone})
             }).then(r=>r.json()).then(d=>{
                 if (d.status === 'success') {
                     sessionId = d.session_id;
-                    say('OTP requested. Check ' + phone + '. Session expires in 10 minutes.', '#4ade80');
+                    say('OTP requested. Check ' + phone + '. Session expires in 10 minutes.', '#5c6b4f');
                     document.getElementById('otpCard').style.display = 'block';
-                } else say('Error: ' + d.message, '#f87171');
+                } else say('Error: ' + d.message, '#b05548');
             });
         }
         function verifyManual() {
-            if (!sessionId) { say('No active session. Request OTP first.', '#facc15'); return; }
+            if (!sessionId) { say('No active session. Request OTP first.', '#a08c4a'); return; }
             const otp = document.getElementById('otp').value.trim();
-            say('Verifying...', '#94a3b8');
+            say('Verifying...', '#8a857c');
             fetch('/api/manual/verify', {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({session_id: sessionId, otp: otp})
             }).then(r=>r.json()).then(d=>{
-                if (d.status !== 'success') { say('Error: ' + d.message, '#f87171'); return; }
+                if (d.status !== 'success') { say('Error: ' + d.message, '#b05548'); return; }
                 if (d.win) {
-                    say('Winner! Sent to Telegram.', '#4ade80');
+                    say('Winner! Sent to Telegram.', '#5c6b4f');
                     document.getElementById('winMeta').textContent = 'Phone: ' + d.phone + ' | win_type: ' + d.win_type;
                     document.getElementById('winJson').textContent = JSON.stringify(d.full_response, null, 2);
                     document.getElementById('win').style.display = 'block';
                 } else {
-                    say('No reward. win_type=' + d.win_type + '. Response:\n' + JSON.stringify(d.full_response, null, 2), '#facc15');
+                    say('No reward. win_type=' + d.win_type + '. Response:\n' + JSON.stringify(d.full_response, null, 2), '#a08c4a');
                 }
                 sessionId = null;
                 document.getElementById('otpCard').style.display = 'none';
@@ -111,7 +126,7 @@
                 sessionId = null;
                 document.getElementById('otpCard').style.display = 'none';
                 document.getElementById('win').style.display = 'none';
-                say('Manual sessions cleared.', '#94a3b8');
+                say('Manual sessions cleared.', '#8a857c');
             });
         }
     </script>

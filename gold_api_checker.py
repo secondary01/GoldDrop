@@ -524,6 +524,32 @@ def _tg_main_keyboard():
     ]}
 
 
+# Persistent reply keyboard (under the message input box) — different
+# from the inline keyboard above. Telegram only allows ONE reply_markup
+# per message, so /start sends the inline menu AND a keyboard message;
+# the reply keyboard then stays visible until replaced. Tapping a button
+# sends its exact label text as a message, mapped in _tg_handle_update().
+_TG_COMMAND_KEYBOARD = {"keyboard": [
+    [{"text": "\U0001f4ca Status"}, {"text": "\U0001f517 Links"}],
+    [{"text": "\u25b6\ufe0f Start All"}, {"text": "\u23f9 Stop All"}],
+    [{"text": "\U0001f4cb Logs"}, {"text": "\U0001f3af Hits"}],
+    [{"text": "\u2699\ufe0f Settings"}, {"text": "\U0001f310 Proxy"}],
+    [{"text": "\u2795 Add Link"}, {"text": "\U0001f4f1 Dashboard"}],
+], "resize_keyboard": True, "is_persistent": True}
+_TG_KEYBOARD_COMMANDS = {
+    "\U0001f4ca Status": "/status", "\U0001f517 Links": "/links",
+    "\u25b6\ufe0f Start All": "/startall", "\u23f9 Stop All": "/stopall",
+    "\U0001f4cb Logs": "/logs", "\U0001f3af Hits": "/hits",
+    "\u2699\ufe0f Settings": "/settings", "\U0001f310 Proxy": "/proxy",
+    "\u2795 Add Link": "addlink", "\U0001f4f1 Dashboard": "dashboard",
+}
+
+
+def _tg_send_command_keyboard(chat_id, text):
+    """Send a message carrying the persistent reply keyboard."""
+    return _tg_reply(chat_id, text, reply_markup=_TG_COMMAND_KEYBOARD)
+
+
 def _tg_nav_keyboard():
     """Bottom navigation for detail views, Gdx browse style."""
     return {"inline_keyboard": [
@@ -669,7 +695,7 @@ def _mask_phone(phone):
 
 TG_HELP = (
     "<b>Gold Drop Checker</b>\n"
-    "Tap a button below, or type a command.\n"
+    "Tap a button below, use the keyboard under the message box, or type a command.\n"
     "/status - links, instances, running, tries/wins today\n"
     "/links - list Firebase links\n"
     "/addlink url - add a Firebase link and auto-start workers\n"
@@ -809,6 +835,8 @@ def _tg_handle_command(text, chat_id):
         return _tg_cmd_proxy()
     if cmd == "/settings":
         return _tg_cmd_settings()
+    if cmd == "/dashboard":
+        return "Dashboard: %s" % _TG_DASHBOARD_URL
 
     if cmd == "/addlink":
         if not arg.startswith("http"):
@@ -1024,6 +1052,29 @@ def _tg_handle_update(update):
         _tg_clear_pending(chat_id)
         _tg_reply_keyboard(chat_id, "Cancelled.")
         return
+    # Persistent reply-keyboard tap: the button text arrives as a message.
+    # Checked BEFORE pending input, so tapping a command always wins over
+    # a half-finished Add Link / Set Proxy prompt.
+    if text in _TG_KEYBOARD_COMMANDS:
+        _tg_clear_pending(chat_id)
+        action = _TG_KEYBOARD_COMMANDS[text]
+        if action == "addlink":
+            _tg_set_pending(chat_id, "addlink")
+            _tg_reply(chat_id, "Firebase link bhejo (https://...firebaseio.com):",
+                      reply_markup=_tg_cancel_keyboard())
+            return
+        if action == "dashboard":
+            # Inline menu carries the web_app button; reply keyboard stays.
+            _tg_reply_keyboard(chat_id, "Dashboard: %s" % _TG_DASHBOARD_URL)
+            return
+        try:
+            reply = _tg_handle_command(action, chat_id)
+        except Exception as exc:
+            log("TG command error: %s" % exc, "ERROR")
+            reply = "Command failed: %s" % html.escape(str(exc)[:200])
+        if reply:
+            _tg_reply_keyboard(chat_id, reply)
+        return
     # Plain text while waiting for a link / proxy value.
     if not text.startswith("/"):
         reply = _tg_handle_pending_input(text, chat_id)
@@ -1050,6 +1101,12 @@ def _tg_handle_update(update):
         reply = "Command failed: %s" % html.escape(str(exc)[:200])
     if reply:
         _tg_reply_keyboard(chat_id, reply)
+    if cmd in ("/start", "/help"):
+        # Second message carries the persistent reply keyboard (a message
+        # can only have one reply_markup, so it cannot ride on the inline
+        # menu message above). Once sent it stays under the input box.
+        _tg_send_command_keyboard(
+            chat_id, "⌨️ Commands are on the keyboard below — tap a button to run it.")
 
 
 def _tg_poll_loop():
