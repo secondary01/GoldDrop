@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gold Drop Checker - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background: #0f172a; color: #e2e8f0; }
+        .navbar { background: #1e293b; padding: 16px 24px; display: flex; align-items: center; gap: 24px; border-bottom: 1px solid #334155; }
+        .navbar h1 { font-size: 20px; color: #38bdf8; margin: 0; }
+        .navbar a { color: #94a3b8; text-decoration: none; padding: 6px 12px; border-radius: 6px; transition: all 0.2s; }
+        .navbar a:hover, .navbar a.active { color: #e2e8f0; background: #334155; }
+        .container { max-width: 1200px; margin: 32px auto; padding: 0 24px; }
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 32px; }
+        .stat-card { background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; }
+        .stat-card h3 { color: #94a3b8; font-size: 14px; margin-bottom: 8px; }
+        .stat-card .value { font-size: 36px; font-weight: bold; }
+        .stat-card .value.green { color: #4ade80; }
+        .stat-card .value.blue { color: #38bdf8; }
+        .stat-card .value.yellow { color: #facc15; }
+        .stat-card .value.red { color: #f87171; }
+        
+        /* Layout Grid */
+        .grid-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; }
+        .panel { background: #1e293b; border-radius: 12px; border: 1px solid #334155; overflow: hidden; margin-bottom: 24px; }
+        .panel-header { padding: 16px 20px; border-bottom: 1px solid #334155; background: #0f172a; display: flex; justify-content: space-between; align-items: center; }
+        .panel-header h3 { font-size: 16px; color: #f8fafc; }
+        .panel-body { padding: 20px; }
+        
+        .table { width: 100%; border-collapse: collapse; text-align: left; }
+        .table th, .table td { padding: 12px; border-bottom: 1px solid #334155; }
+        .table th { color: #94a3b8; font-weight: 500; font-size: 13px; }
+        .table td { font-size: 14px; }
+        .table tbody tr:last-child td { border-bottom: none; }
+        
+        .d-flex { display: flex; }
+        .gap-8 { gap: 8px; }
+        .gap-12 { gap: 12px; }
+        .align-items-center { align-items: center; }
+        .align-items-end { align-items: flex-end; }
+        
+        .btn { padding: 8px 16px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; color: white; }
+        .btn-accent { background: #38bdf8; color: #0f172a; }
+        .btn-accent:hover { background: #0ea5e9; }
+        .btn-go { background: #22c55e; }
+        .btn-go:hover { background: #16a34a; }
+        .btn-stop { background: #ef4444; }
+        .btn-stop:hover { background: #dc2626; }
+        .btn-warn { background: #f59e0b; }
+        .btn-warn:hover { background: #d97706; }
+        .btn-xs { padding: 4px 8px; font-size: 11px; border-radius: 4px; }
+        .btn-sm { padding: 6px 12px; font-size: 12px; }
+        
+        .form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-family: inherit; font-size: 14px; }
+        .form-control:focus, .form-select:focus { outline: none; border-color: #38bdf8; }
+        .form-label { display: block; margin-bottom: 6px; font-size: 12px; color: #94a3b8; }
+        
+        .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 20px; font-weight: 600; font-size: 11px; }
+        .badge.running { background: #16a34a22; color: #4ade80; border: 1px solid #16a34a; }
+        .badge.stopped { background: #ef444422; color: #f87171; border: 1px solid #ef4444; }
+        .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+        
+        .log-preview { background: #0f172a; border-radius: 8px; padding: 12px; max-height: 400px; overflow-y: auto; font-family: 'Cascadia Code', monospace; font-size: 12px; line-height: 1.5; }
+        .log-preview div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid #1e293b; }
+        .log-preview .HIT { color: #4ade80; font-weight: bold; }
+        .log-preview .ERROR { color: #f87171; }
+        .log-preview .INFO { color: #94a3b8; }
+        hr { border: none; border-top: 1px solid #334155; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <h1>🎯 Gold Drop Checker</h1>
+        <a href="/" class="active">Dashboard</a>
+        <a href="/logs">Logs</a>
+        <a href="/hits">Hits</a>
+        <a href="/firebases">Firebase</a>
+        <a href="/manual">Manual</a>
+        <a href="/settings">Settings</a>
+    </nav>
+    <div class="container">
+        <div class="stats">
+            <div class="stat-card">
+                <h3>Firebase Links</h3>
+                <div class="value blue">{{ link_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>Active Instances</h3>
+                <div class="value yellow">
+                    {{ instances|selectattr("status", "equalto", "Running")|list|length }} / {{ instances|length }}
+                </div>
+            </div>
+            <div class="stat-card">
+                <h3>🏆 Hits (Wins)</h3>
+                <div class="value green">{{ hit_count }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>🔁 Tries today</h3>
+                <div class="value blue">{{ stats.tries }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>✅ Wins today</h3>
+                <div class="value green">{{ stats.wins }}</div>
+            </div>
+            <div class="stat-card">
+                <h3>➖ No reward today</h3>
+                <div class="value yellow">{{ stats.none }}</div>
+            </div>
+        </div>
+
+        <div class="grid-layout">
+            <div class="col-main">
+                <!-- Worker Instances Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Parallel Worker Instances</h3>
+                        <form action="/api/instances" method="post" class="d-flex gap-8 align-items-center">
+                            <input type="hidden" name="action" value="auto_divide">
+                            <input type="number" name="num_instances" class="form-control" style="width:70px;" placeholder="#" required min="1" max="50">
+                            <button type="submit" class="btn btn-accent btn-sm" onclick="return confirm('Auto-divide all links into instances?');">Auto Create</button>
+                        </form>
+                    </div>
+                    <div class="panel-body">
+                        {% if instances|length > 0 %}
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Link Range</th>
+                                    <th>Status</th>
+                                    <th style="text-align:right">Controls</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for inst in instances %}
+                                <tr>
+                                    <td style="font-weight:600; color:#38bdf8;">#{{ inst.id }}</td>
+                                    <td style="color: #94a3b8;">{{ inst.start_idx }} — {{ inst.end_idx }}</td>
+                                    <td>
+                                        {% if inst.status == 'Running' %}
+                                        <span class="badge running"><span class="dot"></span> Running</span>
+                                        {% else %}
+                                        <span class="badge stopped"><span class="dot"></span> Stopped</span>
+                                        {% endif %}
+                                    </td>
+                                    <td style="text-align:right">
+                                        <div class="d-flex gap-8 justify-content-end">
+                                            <form action="/api/instances" method="post" style="display:inline">
+                                                <input type="hidden" name="action" value="start"><input type="hidden" name="id" value="{{ inst.id }}">
+                                                <button type="submit" class="btn btn-go btn-xs">Start</button>
+                                            </form>
+                                            <form action="/api/instances" method="post" style="display:inline">
+                                                <input type="hidden" name="action" value="stop"><input type="hidden" name="id" value="{{ inst.id }}">
+                                                <button type="submit" class="btn btn-warn btn-xs">Stop</button>
+                                            </form>
+                                            <form action="/api/instances" method="post" style="display:inline">
+                                                <input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ inst.id }}">
+                                                <button type="submit" class="btn btn-stop btn-xs">&#x2715;</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        {% else %}
+                        <p style="color: #64748b; text-align:center; padding: 20px 0; margin:0;">No instances. Create one below or use Auto Create.</p>
+                        {% endif %}
+
+                        <hr>
+                        <form action="/api/instances" method="post" class="d-flex gap-12 align-items-end">
+                            <input type="hidden" name="action" value="add">
+                            <div>
+                                <label class="form-label">Start Link</label>
+                                <input type="number" name="start_idx" class="form-control" placeholder="0" required min="0" style="width:100px">
+                            </div>
+                            <div>
+                                <label class="form-label">End Link</label>
+                                <input type="number" name="end_idx" class="form-control" placeholder="10" required min="0" style="width:100px">
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-accent" style="padding: 8px 16px;">Add Instance</button>
+                            </div>
+                        </form>
+
+                        <hr>
+                        <div class="d-flex gap-12">
+                            <form action="/api/toggle" method="post" style="display:inline">
+                                <input type="hidden" name="action" value="start_all">
+                                <button type="submit" class="btn btn-go">▶ Start All</button>
+                            </form>
+                            <form action="/api/toggle" method="post" style="display:inline">
+                                <input type="hidden" name="action" value="stop_all">
+                                <button type="submit" class="btn btn-stop">■ Stop All</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sidebar">
+                <!-- Log Preview Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3>Recent Logs</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="log-preview" id="logbox"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        function refreshLogs() {
+            fetch('/api/logs').then(r=>r.json()).then(logs=>{
+                const box = document.getElementById('logbox');
+                box.innerHTML = logs.slice(-80).reverse().map(l => {
+                    const cls = l.includes('[HIT]') ? 'HIT' : l.includes('[ERROR]') || l.includes('[!]') || l.includes('[-]') ? 'ERROR' : 'INFO';
+                    return `<div class="${cls}">${l.replace(/</g,'&lt;')}</div>`;
+                }).join('');
+            });
+        }
+        refreshLogs();
+        setInterval(refreshLogs, 3000);
+    </script>
+</body>
+</html>
