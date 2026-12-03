@@ -5,80 +5,117 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gold Drop Checker - Dashboard</title>
     <style>
+:root{--accent:#5c6b4f;--accent2:#7c8a6d;--accent-soft:#eef1ea;--accent-ring:rgba(124,138,109,.35);--ink:#23261f;--muted:#7a756a;--faint:#a39d92;--line:#e6e2d9;--bg:#f2f0eb;--card:#ffffff;--danger:#b05548;--danger-soft:#fdf3f1;--amber:#8a6f3c;--amber-soft:#fbf6e8;--radius:14px;--shadow:0 1px 2px rgba(35,38,31,.05),0 10px 28px rgba(35,38,31,.07);--shadow-sm:0 1px 2px rgba(35,38,31,.06)}
 * { margin: 0; padding: 0; box-sizing: border-box; }
-body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: #faf9f8; color: #2b2b28; font-weight: 400; line-height: 1.5; }
+body { font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background: linear-gradient(180deg,#f7f5f0 0%,#efede7 100%); color: var(--ink); font-weight: 400; line-height: 1.5; -webkit-font-smoothing: antialiased; }
 .app { display: flex; min-height: 100vh; }
-.sidebar { width: 236px; flex: 0 0 236px; background: #fff; border-right: 1px solid #e5e1db; padding: 20px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
-.brand { font-size: 17px; font-weight: 700; color: #5c6b4f; padding: 4px 12px; }
-.brand small { display: block; font-size: 11px; color: #a39d92; font-weight: 500; margin-top: 2px; }
-.side-nav { margin-top: 20px; display: flex; flex-direction: column; gap: 3px; }
-.side-nav a { display: flex; align-items: center; gap: 11px; padding: 10px 12px; border-radius: 8px; color: #8a857c; text-decoration: none; font-size: 14px; font-weight: 500; border-left: 3px solid transparent; }
-.side-nav a:hover { color: #2b2b28; background: #f4f2ef; }
-.side-nav a.active { color: #5c6b4f; background: #eef1ea; border-left-color: #7c8a6d; }
+.sidebar { width: 248px; flex: 0 0 248px; background: linear-gradient(180deg,#33402c 0%,#2a3524 100%); padding: 22px 14px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; box-shadow: 2px 0 18px rgba(35,38,31,.12); }
+.brand { font-size: 18px; font-weight: 800; color: #fff; padding: 6px 12px 2px; letter-spacing:-.01em; }
+.brand .gd-dot { color:#c9d6a8; }
+.brand small { display: block; font-size: 11px; color: #b9c4a6; font-weight: 500; margin-top: 3px; letter-spacing:.06em; text-transform:uppercase; }
+.side-nav { margin-top: 24px; display: flex; flex-direction: column; gap: 4px; }
+.side-nav a { display: flex; align-items: center; gap: 11px; padding: 11px 12px; border-radius: 10px; color: #c8cfb8; text-decoration: none; font-size: 14px; font-weight: 600; border-left: 3px solid transparent; transition: background .15s, color .15s; }
+.side-nav a:hover { color: #fff; background: rgba(255,255,255,.08); }
+.side-nav a.active { color: #fff; background: rgba(255,255,255,.14); border-left-color: #c9d6a8; }
 .side-nav .ic { font-size: 16px; width: 20px; text-align: center; }
-.side-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 11px; line-height: 1.6; color: #b0aa9e; border-top: 1px solid #efede9; }
+.side-foot { margin-top: auto; padding: 14px 12px 4px; font-size: 11px; line-height: 1.6; color: #93a182; border-top: 1px solid rgba(255,255,255,.12); }
+.side-foot .pill-live { display:inline-flex; align-items:center; gap:6px; color:#d9e4c3; font-weight:700; }
+.side-foot .pill-live::before { content:""; width:8px; height:8px; border-radius:50%; background:#9dc08a; animation:gdPulse 1.6s infinite; }
+@keyframes gdPulse { 0%{box-shadow:0 0 0 0 rgba(157,192,138,.6)} 70%{box-shadow:0 0 0 7px rgba(157,192,138,0)} 100%{box-shadow:0 0 0 0 rgba(157,192,138,0)} }
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.page-head { padding: 30px 36px 0; }
-.eyebrow { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: #a39d92; margin-bottom: 6px; }
-.page-head h2 { font-size: 28px; font-weight: 600; line-height: 1.2; }
-.page-head .sub { color: #8a857c; font-size: 13px; margin-top: 6px; max-width: 640px; }
-.content { padding: 26px 36px 130px; width: 100%; }
-.btn { padding: 9px 18px; border-radius: 999px; border: 1px solid #7c8a6d; font-size: 13px; font-weight: 600; cursor: pointer; background: #7c8a6d; color: #fff; }
-.btn:hover { background: #6b7a5e; border-color: #6b7a5e; }
-.btn-sm { padding: 6px 12px; font-size: 12px; }
-.btn-xs { padding: 4px 10px; font-size: 11px; }
-.btn-accent { background: #7c8a6d; color: #fff; }
-.btn-go, .btn-green { background: #7c8a6d; color: #fff; border-color: #7c8a6d; }
-.btn-stop, .btn-red { background: #fff; color: #b05548; border: 1px solid #d8c5c0; }
-.btn-stop:hover, .btn-red:hover { background: #fdf6f4; }
-.btn-warn, .btn-amber { background: #fff; color: #8a6f3c; border: 1px solid #e0d5bd; }
-.btn-purple { background: #fff; color: #5c6b4f; border: 1px solid #d5dcd0; }
-.form-control, .form-select { width: 100%; padding: 8px 12px; border-radius: 8px; border: 1px solid #ddd8d1; background: #fff; color: #2b2b28; font-family: inherit; font-size: 14px; }
-.form-control:focus, .form-select:focus { outline: none; border-color: #7c8a6d; }
-.form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 500; color: #8a857c; }
+.page-head { padding: 28px 36px 0; }
+.page-head .gd-hero { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 20px 24px; display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; border-left: 5px solid var(--accent); }
+.eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-bottom: 6px; }
+.page-head h2 { font-size: 28px; font-weight: 700; line-height: 1.2; letter-spacing:-.02em; }
+.page-head .sub { color: var(--muted); font-size: 13px; margin-top: 6px; max-width: 640px; }
+.gd-head-actions { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.gd-live-pill { display:inline-flex; align-items:center; gap:7px; background:var(--accent-soft); color:var(--accent); border:1px solid #d5dcd0; font-size:12px; font-weight:700; padding:6px 12px; border-radius:999px; }
+.gd-live-pill::before { content:""; width:8px; height:8px; border-radius:50%; background:#6f9a55; animation:gdPulse 1.6s infinite; }
+.gd-updated { font-size:11px; color:var(--faint); }
+.content { padding: 26px 36px 130px; width: 100%; max-width: 1180px; }
+.btn { padding: 10px 20px; border-radius: 999px; border: 1px solid var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(92,107,79,.28); transition: transform .12s, box-shadow .15s, background .15s; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+.btn:hover { background: #4a5a40; border-color: #4a5a40; transform: translateY(-1px); box-shadow: 0 5px 14px rgba(92,107,79,.32); }
+.btn:active { transform: translateY(0); }
+.btn:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
+.btn:focus-visible { outline: 3px solid var(--accent-ring); outline-offset: 2px; }
+.btn-sm { padding: 8px 14px; font-size: 12px; }
+.btn-xs { padding: 6px 11px; font-size: 11px; }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-go, .btn-green { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-stop, .btn-red { background: #fff; color: var(--danger); border: 1px solid #e3c6c0; box-shadow: 0 1px 3px rgba(176,85,72,.12); }
+.btn-stop:hover, .btn-red:hover { background: var(--danger-soft); }
+.btn-warn, .btn-amber { background: #fff; color: var(--amber); border: 1px solid #e6dcc0; box-shadow: 0 1px 3px rgba(138,111,60,.1); }
+.btn-warn:hover, .btn-amber:hover { background: var(--amber-soft); }
+.btn-purple { background: #fff; color: var(--accent); border: 1px solid #d5dcd0; box-shadow: 0 1px 3px rgba(92,107,79,.1); }
+.btn-purple:hover { background: var(--accent-soft); }
+.btn-ghost { background:#fff; color:var(--ink); border:1px solid var(--line); box-shadow:var(--shadow-sm); }
+.btn-ghost:hover { background:#f7f5f0; }
+.btn .gd-spin { width:14px; height:14px; border:2px solid rgba(255,255,255,.4); border-top-color:#fff; border-radius:50%; animation:gdSpin .7s linear infinite; display:inline-block; }
+.btn-ghost .gd-spin, .btn-stop .gd-spin, .btn-warn .gd-spin, .btn-purple .gd-spin { border-color:rgba(35,38,31,.2); border-top-color:var(--ink); }
+@keyframes gdSpin { to { transform: rotate(360deg); } }
+.form-control, .form-select { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1px solid #ddd8d1; background: #fff; color: var(--ink); font-family: inherit; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
+.form-control:focus, .form-select:focus { outline: none; border-color: var(--accent2); box-shadow: 0 0 0 3px var(--accent-ring); }
+.form-label, label { display: block; margin-bottom: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
 input, select, textarea { font-family: inherit; }
-input:focus, select:focus, textarea:focus { outline: none; border-color: #7c8a6d; }
-hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent2); box-shadow: 0 0 0 3px var(--accent-ring); }
+hr { border: none; border-top: 1px solid var(--line); margin: 20px 0; }
 .d-flex { display: flex; } .gap-8 { gap: 8px; } .gap-12 { gap: 12px; }
 .align-items-center { align-items: center; } .align-items-end { align-items: flex-end; }
 .justify-content-end { justify-content: flex-end; }
-.panel { background: #fff; border-radius: 10px; border: 1px solid #e5e1db; overflow: hidden; margin-bottom: 24px; }
-.panel-header { padding: 16px 20px; border-bottom: 1px solid #e5e1db; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.panel-header h3 { font-size: 16px; font-weight: 600; color: #2b2b28; }
+.panel { background: var(--card); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow); }
+.panel-header { padding: 16px 20px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg,#fdfcf9,#f8f6f1); display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.panel-header h3 { font-size: 16px; font-weight: 700; color: var(--ink); display:flex; align-items:center; gap:9px; }
+.panel-header h3 .gd-ico { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:9px; background:var(--accent-soft); font-size:15px; }
 .panel-body { padding: 20px; }
 .table { width: 100%; border-collapse: collapse; text-align: left; }
-.table th, .table td { padding: 10px 12px; border-bottom: 1px solid #efede9; }
-.table th { color: #8a857c; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+.table th, .table td { padding: 11px 12px; border-bottom: 1px solid #f0ede6; }
+.table th { color: var(--muted); font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; background:#faf9f6; }
 .table td { font-size: 14px; }
+.table tbody tr { transition: background .12s; } .table tbody tr:hover { background:#faf9f6; }
 .table tbody tr:last-child td { border-bottom: none; }
-.badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 11px; border: 1px solid #e5e1db; }
-.badge.running { background: #eef1ea; color: #5c6b4f; border-color: #d5dcd0; }
-.badge.stopped { background: #f6f2ef; color: #8a857c; border-color: #e5e1db; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 20px; font-weight: 700; font-size: 11px; border: 1px solid var(--line); }
+.badge.running { background: var(--accent-soft); color: var(--accent); border-color: #d5dcd0; }
+.badge.stopped { background: #f6f2ef; color: var(--muted); border-color: var(--line); }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.log-preview { background: #f4f2ef; border: 1px solid #e5e1db; border-radius: 8px; padding: 12px; max-height: 340px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.5; }
-.log-preview div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid #efede9; }
-.log-preview .HIT { color: #5c6b4f; font-weight: 600; }
-.log-preview .ERROR { color: #b05548; } .log-preview .INFO { color: #8a857c; }
-.actionbar { position: fixed; left: 236px; right: 0; bottom: 0; background: #fff; border-top: 1px solid #e5e1db; padding: 13px 36px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 20; }
+.log-preview { background: #1e2620; border: 1px solid #2c382c; border-radius: 12px; padding: 14px; max-height: 340px; overflow-y: auto; font-family: ui-monospace, 'SF Mono', monospace; font-size: 12px; line-height: 1.6; color:#d7ddd2; box-shadow: inset 0 2px 8px rgba(0,0,0,.25); }
+.log-preview div { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid rgba(255,255,255,.05); }
+.log-preview .HIT { color: #a8d18d; font-weight: 700; }
+.log-preview .ERROR { color: #f0a49a; } .log-preview .INFO { color: #9aa795; }
+.actionbar { position: fixed; left: 248px; right: 0; bottom: 0; background: rgba(255,255,255,.96); backdrop-filter: blur(6px); border-top: 1px solid var(--line); padding: 13px 36px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; z-index: 20; box-shadow: 0 -4px 18px rgba(35,38,31,.06); }
 .actionbar .spacer { flex: 1; }
-.actionbar .lbl { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: #a39d92; }
-.dash-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
-.stat-card { background: #fff; padding: 18px 18px 14px; border: 1px solid #e5e1db; border-radius: 10px; }
-.stat-card h3 { color: #8a857c; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
-.stat-card .value { font-size: 30px; font-weight: 500; color: #2b2b28; line-height: 1.1; }
-.stat-card .value.green { color: #5c6b4f; } .stat-card .value.blue { color: #2b2b28; }
-.stat-card .value.yellow { color: #a08c4a; } .stat-card .value.red { color: #b05548; }
-@media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .actionbar { left: 66px; padding: 12px 16px; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
-
+.actionbar .lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--faint); }
+/* toasts */
+#gd-toasts { position: fixed; top: 16px; right: 16px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; max-width: min(92vw, 380px); }
+.gd-toast { background: #fff; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; box-shadow: 0 10px 30px rgba(35,38,31,.18); padding: 13px 15px; font-size: 13px; font-weight: 600; color: var(--ink); display: flex; gap: 10px; align-items: flex-start; animation: gdToastIn .25s ease-out; }
+.gd-toast.gd-err { border-left-color: var(--danger); } .gd-toast.gd-warn { border-left-color: var(--amber); } .gd-toast.gd-info { border-left-color: var(--accent2); }
+.gd-toast button { margin-left: auto; background: none; border: none; cursor: pointer; color: var(--faint); font-size: 15px; line-height: 1; padding: 0 2px; }
+@keyframes gdToastIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
+.gd-toast.gd-out { opacity: 0; transform: translateX(18px); transition: opacity .3s, transform .3s; }
+/* empty states */
+.gd-empty { text-align: center; padding: 34px 22px 30px; }
+.gd-empty .gd-empty-ico { width: 64px; height: 64px; border-radius: 50%; background: var(--accent-soft); border: 1px solid #d5dcd0; display: inline-flex; align-items: center; justify-content: center; font-size: 28px; margin-bottom: 14px; }
+.gd-empty h4 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.gd-empty p { color: var(--muted); font-size: 13px; max-width: 460px; margin: 0 auto 8px; }
+.gd-empty ol { text-align: left; display: inline-block; color: var(--muted); font-size: 13px; margin: 10px auto 16px; padding-left: 20px; }
+.gd-empty ol li { margin-bottom: 4px; }
+.gd-secret-wrap { position: relative; }
+.gd-eye { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: #f4f2ef; border: 1px solid var(--line); border-radius: 8px; width: 34px; height: 34px; cursor: pointer; font-size: 15px; }
+.gd-eye:hover { background: var(--accent-soft); }
+.gd-masked { -webkit-text-security: disc; text-security: disc; }
+.gd-locked { opacity: .75; }
+.gd-lock-note { display: flex; gap: 8px; align-items: flex-start; background: var(--amber-soft); border: 1px solid #e6dcc0; color: #7a5f28; font-size: 12.5px; font-weight: 600; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; }
+.gd-toolbar { display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.gd-toolbar input[type="search"], .gd-toolbar input[type="text"] { min-width: 180px; }
+@media (max-width: 900px) { .sidebar { width: 66px; flex-basis: 66px; padding: 16px 8px; } .sidebar .brand .bt, .sidebar .brand small, .sidebar .side-nav a .tx, .sidebar .side-foot { display: none; } .sidebar .brand { text-align:center; } .actionbar { left: 66px; padding: 12px 16px; } .content, .page-head { padding-left: 16px; padding-right: 16px; } }
 /* --- Mobile (phone) layout --- */
 .mobile-nav { display: none; }
 @media (max-width: 768px) {
   .app { display: block; }
   .sidebar { display: none; }
   .main { width: 100%; padding-bottom: 84px; }
-  .page-head { padding: 20px 16px 0; }
+  .page-head { padding: 16px 16px 0; }
   .page-head h2 { font-size: 24px; }
+  .page-head .gd-hero { padding: 16px; }
   .content { padding: 20px 16px 24px; }
   .panel-body { padding: 16px; }
   .panel-header { padding: 14px 16px; }
@@ -92,28 +129,37 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
   .actionbar { position: static; left: auto; right: auto; padding: 14px 16px; }
   body { overflow-x: hidden; }
   .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  .mobile-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid #e5e1db; padding-bottom: env(safe-area-inset-bottom); }
-  .mobile-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 2px 8px; color: #8a857c; text-decoration: none; font-size: 10px; font-weight: 600; min-height: 56px; }
+  .mobile-nav { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  .mobile-nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 9px 2px 8px; color: var(--muted); text-decoration: none; font-size: 10px; font-weight: 600; min-height: 56px; }
   .mobile-nav a .ic { font-size: 19px; line-height: 1; }
-  .mobile-nav a.active { color: #5c6b4f; }
-  .table-wrap .table { min-width: 520px; }
+  .mobile-nav a.active { color: var(--accent); }
+  #gd-toasts { top: 10px; right: 10px; left: 10px; max-width: none; }
 }
-
 @media (max-width: 480px) {
   .page-head h2 { font-size: 22px; }
   .actionbar { flex-direction: column; align-items: stretch; }
   .actionbar .btn, .actionbar form { width: 100%; }
   .actionbar form .btn { width: 100%; }
-  .stats { gap: 10px; }
-  .stat-card { padding: 14px 14px 12px; }
-  .stat-card .value { font-size: 26px; }
 }
+
+.dash-grid { display: grid; grid-template-columns: 1.7fr 1fr; gap: 24px; align-items: start; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+.stat-card { background: #fff; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-sm); border-top: 3px solid var(--accent2); position:relative; }
+.stat-card h3 { color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; display:flex; align-items:center; gap:6px; }
+.stat-card .value { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.1; letter-spacing:-.02em; }
+.stat-card .value.green { color: var(--accent); } .stat-card .value.blue { color: var(--ink); }
+.stat-card .value.yellow { color: var(--amber); } .stat-card .value.red { color: var(--danger); }
+.stat-card .gd-stat-cap { font-size:11px; color:var(--faint); margin-top:4px; }
+@media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .stats { gap: 10px; } .stat-card { padding: 14px 14px 12px; } .stat-card .value { font-size: 26px; } .table-wrap .table { min-width: 520px; } }
+
     </style>
 </head>
 <body>
+<div id="gd-toasts" aria-live="polite"></div>
 <div class="app">
     <aside class="sidebar">
-        <div class="brand">🎯 <span class="bt">Gold Drop</span><small>Checker panel</small></div>
+        <div class="brand"><span class="gd-dot">●</span> 🎯 <span class="bt">Gold Drop</span><small>Checker panel</small></div>
         <nav class="side-nav">
             <a href="/" class="active"><span class="ic">📊</span><span class="tx">Dashboard</span></a>
             <a href="/manual"><span class="ic">✋</span><span class="tx">Manual</span></a>
@@ -122,20 +168,29 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
             <a href="/logs"><span class="ic">📋</span><span class="tx">Logs</span></a>
             <a href="/settings"><span class="ic">⚙️</span><span class="tx">Settings</span></a>
         </nav>
-        <div class="side-foot">Gold Drop Checker<br>Free plan · Render</div>
+        <div class="side-foot"><span class="pill-live">LIVE</span><br>Gold Drop Checker<br>Free plan · Render</div>
     </aside>
     <div class="main">
         <header class="page-head">
-            <div class="eyebrow">Overview</div>
-            <h2>Dashboard</h2>
-            <p class="sub">Worker instances on the left, today's numbers on the right, live logs underneath.</p>
+            <div class="gd-hero">
+                <div>
+                    <div class="eyebrow">Overview</div>
+                    <h2>Dashboard</h2>
+                    <p class="sub">Worker instances on the left, today's numbers on the right, live logs underneath.</p>
+                </div>
+                <div class="gd-head-actions">
+                    <span class="gd-live-pill" id="gd-live-pill">● Live</span>
+                    <button type="button" class="btn btn-ghost btn-sm" id="gd-refresh" onclick="gdRefreshDash(this)">↻ Refresh</button>
+                    <span class="gd-updated" id="gd-updated"></span>
+                </div>
+            </div>
         </header>
         <div class="content">
             <div class="dash-grid">
                 <div class="col-main">
                     <div class="panel">
                         <div class="panel-header">
-                            <h3>Parallel Worker Instances</h3>
+                            <h3><span class="gd-ico">⚙️</span>Parallel Worker Instances</h3>
                             <span style="font-size:12px;color:#8a857c;">{{ instances|length }} configured</span>
                         </div>
                         <div class="panel-body">
@@ -198,7 +253,13 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
                             </table>
                             </div>
                             {% else %}
-                            <p style="color: #8a857c; text-align:center; padding: 20px 0; margin:0;">No instances. Create one below or use Auto Create.</p>
+                            <div class="gd-empty">
+                                <div class="gd-empty-ico">🤖</div>
+                                <h4>No worker instances yet</h4>
+                                <p>Nothing is checking right now. Set up your data sources first, then create workers.</p>
+                                <ol><li>Add a Firebase link on the <b>Firebase</b> page</li><li>Come back and tap <b>Auto Create</b> below</li><li>Tap <b>▶ Start All</b> to begin checking</li></ol>
+                                <a class="btn" href="/firebases">🔥 Add a Firebase link →</a>
+                            </div>
                             {% endif %}
                         </div>
                     </div>
@@ -207,29 +268,27 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
                     <div class="stats">
                         <div class="stat-card">
                             <h3>Firebase Links</h3>
-                            <div class="value blue">{{ link_count }}</div>
+                            <div class="value blue" data-stat="links">{{ link_count }}</div><div class="gd-stat-cap">databases connected</div>
                         </div>
                         <div class="stat-card">
                             <h3>Active Instances</h3>
-                            <div class="value yellow">
-                                {{ instances|selectattr("status", "equalto", "Running")|list|length }} / {{ instances|length }}
-                            </div>
+                            <div class="value yellow" data-stat="running">{{ instances|selectattr("status", "equalto", "Running")|list|length }} / {{ instances|length }}</div><div class="gd-stat-cap">workers running now</div>
                         </div>
                         <div class="stat-card">
                             <h3>🏆 Hits (Wins)</h3>
-                            <div class="value green">{{ hit_count }}</div>
+                            <div class="value green" data-stat="hits">{{ hit_count }}</div><div class="gd-stat-cap">all-time wins</div>
                         </div>
                         <div class="stat-card">
                             <h3>🔁 Tries today</h3>
-                            <div class="value blue">{{ stats.tries }}</div>
+                            <div class="value blue" data-stat="tries">{{ stats.tries }}</div><div class="gd-stat-cap">numbers checked</div>
                         </div>
                         <div class="stat-card">
                             <h3>✅ Wins today</h3>
-                            <div class="value green">{{ stats.wins }}</div>
+                            <div class="value green" data-stat="wins">{{ stats.wins }}</div><div class="gd-stat-cap">rewards caught</div>
                         </div>
                         <div class="stat-card">
                             <h3>➖ No reward today</h3>
-                            <div class="value yellow">{{ stats.none }}</div>
+                            <div class="value yellow" data-stat="none">{{ stats.none }}</div><div class="gd-stat-cap">no reward</div>
                         </div>
                     </div>
                     <div class="panel">
@@ -241,7 +300,7 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
             </div>
             <div class="panel">
                 <div class="panel-header">
-                    <h3>Recent Logs</h3>
+                    <h3><span class="gd-ico">📋</span>Recent Logs</h3>
                     <a href="/logs" style="font-size:12px;color:#5c6b4f;font-weight:600;text-decoration:none;">Open full logs →</a>
                 </div>
                 <div class="panel-body">
@@ -269,8 +328,84 @@ hr { border: none; border-top: 1px solid #e5e1db; margin: 20px 0; }
     </div>
 </div>
     <script>
+
+/* --- GoldDrop UI helpers: toasts + loading states (added, existing functions kept) --- */
+function gdToast(msg, type) {
+  var wrap = document.getElementById('gd-toasts');
+  if (!wrap) { wrap = document.createElement('div'); wrap.id = 'gd-toasts'; document.body.appendChild(wrap); }
+  var t = document.createElement('div');
+  t.className = 'gd-toast' + (type === 'error' ? ' gd-err' : type === 'warn' ? ' gd-warn' : type === 'info' ? ' gd-info' : '');
+  var icon = type === 'error' ? '❌' : type === 'warn' ? '⚠️' : type === 'info' ? 'ℹ️' : '✅';
+  t.innerHTML = '<span>' + icon + '</span><span></span><button type="button" aria-label="Dismiss">×</button>';
+  t.querySelector('span:nth-child(2)').textContent = msg;
+  t.querySelector('button').onclick = function(){ t.remove(); };
+  wrap.appendChild(t);
+  setTimeout(function(){ t.classList.add('gd-out'); setTimeout(function(){ t.remove(); }, 320); }, 4500);
+  return t;
+}
+function gdSetLoading(btn, on) {
+  if (!btn || btn.tagName !== 'BUTTON') return;
+  if (on) { if (btn.dataset.gdOrig === undefined) btn.dataset.gdOrig = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="gd-spin"></span> Working…'; }
+  else { btn.disabled = false; if (btn.dataset.gdOrig !== undefined) btn.innerHTML = btn.dataset.gdOrig; }
+}
+function gdNoteAfterReload(msg, type) { try { sessionStorage.setItem('gd-toast', JSON.stringify({msg: msg, type: type || 'success'})); } catch(e){} }
+function gdShowAfterReload() {
+  try { var raw = sessionStorage.getItem('gd-toast'); if (!raw) return; sessionStorage.removeItem('gd-toast'); var d = JSON.parse(raw); gdToast(d.msg, d.type); } catch(e){}
+}
+document.addEventListener('DOMContentLoaded', gdShowAfterReload);
+function gdToggleSecret(btn) {
+  var wrap = btn.closest('.gd-secret-wrap');
+  var input = wrap ? wrap.querySelector('input, textarea') : null;
+  if (!input) return;
+  var isMasked = input.tagName === 'INPUT' ? input.type === 'password' : input.classList.contains('gd-masked');
+  if (input.tagName === 'INPUT') input.type = isMasked ? 'text' : 'password';
+  input.classList.toggle('gd-masked', !isMasked);
+  btn.textContent = isMasked ? '👁️' : '🙈';
+  btn.setAttribute('aria-label', isMasked ? 'Hide value' : 'Show value');
+}
+
+        var GD_STATE = { links: {{ link_count }}, instances: {{ instances|length }} };
+        function gdRefreshDash(btn) {
+            gdSetLoading(btn, true);
+            fetch('/health').then(function(r){ return r.json(); }).then(function(h){
+                var map = {links: h.links, running: (h.running || []).length + ' / ' + h.instances, hits: null};
+                document.querySelectorAll('[data-stat]').forEach(function(el){
+                    var k = el.getAttribute('data-stat');
+                    if (k === 'links') el.textContent = h.links;
+                    if (k === 'running') el.textContent = (h.running || []).length + ' / ' + h.instances;
+                });
+                var up = document.getElementById('gd-updated'); if (up) up.textContent = 'Updated ' + new Date().toLocaleTimeString();
+                gdToast('Dashboard refreshed — ' + h.links + ' links, ' + h.instances + ' instances.', 'info');
+            }).catch(function(){ gdToast('Could not reach the server. Check the service is up.', 'error'); })
+            .finally(function(){ gdSetLoading(btn, false); refreshLogs(); });
+        }
+        function gdHealthPoll() {
+            fetch('/health').then(function(r){ return r.json(); }).then(function(h){
+                document.querySelectorAll('[data-stat]').forEach(function(el){
+                    var k = el.getAttribute('data-stat');
+                    if (k === 'links') el.textContent = h.links;
+                    if (k === 'running') el.textContent = (h.running || []).length + ' / ' + h.instances;
+                });
+                var pill = document.getElementById('gd-live-pill'); if (pill) pill.textContent = '● Live';
+            }).catch(function(){ var pill = document.getElementById('gd-live-pill'); if (pill) pill.textContent = '○ Offline'; });
+        }
+        setInterval(gdHealthPoll, 5000);
+        document.addEventListener('submit', function(ev){
+            var form = ev.target; if (!form || form.tagName !== 'FORM') return;
+            var action = (form.querySelector('input[name="action"]') || {}).value || '';
+            var btn = form.querySelector('button[type="submit"]');
+            if (action === 'start_all' && GD_STATE.instances === 0) { ev.preventDefault(); gdToast('No instances yet — add a Firebase link first, then tap Auto Create.', 'warn'); return; }
+            if (action === 'stop_all' && GD_STATE.instances === 0) { ev.preventDefault(); gdToast('Nothing to stop — no instances exist yet.', 'warn'); return; }
+            if (action === 'auto_divide' && GD_STATE.links === 0) { ev.preventDefault(); gdToast('No Firebase links yet — add one on the Firebase page first.', 'warn'); return; }
+            if (action === 'add' && GD_STATE.links === 0) { ev.preventDefault(); gdToast('Add a Firebase link first — workers need a database to read numbers from.', 'warn'); return; }
+            gdSetLoading(btn, true);
+            gdNoteAfterReload(action === 'start_all' ? '▶ All workers started.' : action === 'stop_all' ? '■ All workers stopped.' : action === 'auto_divide' ? '✨ Instances auto-created.' : action === 'add' ? '✅ Instance added.' : '✅ Done.', 'success');
+        });
+
         function refreshLogs() {
+            if (typeof fetch !== 'function') return;
             fetch('/api/logs').then(r=>r.json()).then(logs=>{
+                if (!Array.isArray(logs)) return;
                 const box = document.getElementById('logbox');
                 box.innerHTML = logs.slice(-80).reverse().map(l => {
                     const cls = l.includes('[HIT]') ? 'HIT' : l.includes('[ERROR]') || l.includes('[!]') || l.includes('[-]') ? 'ERROR' : 'INFO';
