@@ -487,14 +487,65 @@ def _tg_post(method, payload, timeout=25):
         return None
 
 
-def _tg_reply(chat_id, text):
-    data = _tg_post("sendMessage", {
+def _tg_reply(chat_id, text, reply_markup=None):
+    payload = {
         "chat_id": chat_id,
         "text": text[:4000],
         "parse_mode": "HTML",
         "disable_web_page_preview": True,
-    })
+    }
+    if reply_markup:
+        payload["reply_markup"] = reply_markup
+    data = _tg_post("sendMessage", payload)
     return bool(data and data.get("ok"))
+
+
+def _tg_main_keyboard():
+    """Inline buttons shown under /start and after every bot action."""
+    def btn(text, data):
+        return {"text": text, "callback_data": data}
+    return {"inline_keyboard": [
+        [btn("Status", "status"), btn("Links", "links")],
+        [btn("Instances", "instances"), btn("Start All", "startall")],
+        [btn("Stop All", "stopall"), btn("Logs", "logs")],
+        [btn("Hits", "hits"), btn("Settings", "settings")],
+        [btn("Proxy", "proxy"), btn("Add Link", "addlink")],
+        [btn("Set Proxy", "setproxy"), btn("Clear Proxy", "clearproxy")],
+    ]}
+
+
+def _tg_cancel_keyboard():
+    return {"inline_keyboard": [
+        [{"text": "Cancel", "callback_data": "cancel"}],
+    ]}
+
+
+def _tg_reply_keyboard(chat_id, text):
+    return _tg_reply(chat_id, text, reply_markup=_tg_main_keyboard())
+
+
+# Pending one-shot input: admin taps Add Link / Set Proxy, then sends the
+# value as the next plain message. Per admin chat, 5-minute timeout.
+_TG_PENDING = {}
+_TG_PENDING_TIMEOUT = 300
+
+
+def _tg_set_pending(chat_id, kind):
+    _TG_PENDING[str(chat_id)] = {"kind": kind, "ts": time.time()}
+
+
+def _tg_clear_pending(chat_id):
+    _TG_PENDING.pop(str(chat_id), None)
+
+
+def _tg_get_pending(chat_id):
+    entry = _TG_PENDING.get(str(chat_id))
+    if not entry:
+        return None
+    if time.time() - entry.get("ts", 0) > _TG_PENDING_TIMEOUT:
+        _TG_PENDING.pop(str(chat_id), None)
+        return None
+    return entry
 
 
 def _mask_proxy(url):
@@ -539,6 +590,7 @@ def _mask_phone(phone):
 
 TG_HELP = (
     "<b>Gold Drop Checker</b>\n"
+    "Tap a button below, or type a command.\n"
     "/status - links, instances, running, tries/wins today\n"
     "/links - list Firebase links\n"
     "/addlink url - add a Firebase link and auto-start workers\n"
@@ -550,7 +602,8 @@ TG_HELP = (
     "/proxy - show proxy (masked)\n"
     "/setproxy url - save proxy to settings\n"
     "/clearproxy - remove saved proxy\n"
-    "/settings - non-secret settings"
+    "/settings - non-secret settings\n"
+    "/cancel - cancel Add Link / Set Proxy input"
 )
 
 
@@ -658,6 +711,9 @@ def _tg_handle_command(text, chat_id):
     cmd = parts[0].split("@")[0].lower()
     arg = parts[1].strip() if len(parts) > 1 else ""
 
+    if cmd == "/cancel":
+        _tg_clear_pending(chat_id)
+        return "Cancelled."
     if cmd in ("/start", "/help"):
         return TG_HELP
     if cmd == "/status":
@@ -735,22 +791,116 @@ def _tg_handle_command(text, chat_id):
     return "Unknown command.\n" + TG_HELP
 
 
+def _tg_handle_callback(update):
+    """Inline-button tap. Admin-only; others get no reply at all."""
+    cb = update.get("callback_query") or {}
+    msg = cb.get("message") or {}
+    chat = msg.get("chat") or {}
+    frm = cb.get("from") or {}
+    chat_id = str(chat.get("id") or frm.get("id") or "")
+    if chat_id != _tg_admin_chat_id():
+        return
+    # Answer promptly so Telegram clears the spinner on the button.
+    if cb.get("id"):
+        _tg_post("answerCallbackQuery", {"callback_query_id": cb.get("id")})
+    data = str(cb.get("data") or "").strip().lower()
+    if data == "cancel":
+        _tg_clear_pending(chat_id)
+        _tg_reply_keyboard(chat_id, "Cancelled.")
+        return
+    if data == "addlink":
+        _tg_set_pending(chat_id, "addlink")
+        _tg_reply(chat_id, "Firebase link bhejo (https://...firebaseio.com):",
+                  reply_markup=_tg_cancel_keyboard())
+        return
+    if data == "setproxy":
+        _tg_set_pending(chat_id, "setproxy")
+        _tg_reply(chat_id, "Proxy URL bhejo (http://user:pass@host:port):",
+                  reply_markup=_tg_cancel_keyboard())
+        return
+    if data in ("status", "links", "instances", "startall", "stopall",
+                "logs", "hits", "settings", "proxy", "clearproxy"):
+        try:
+            reply = _tg_handle_command("/" + data, chat_id)
+        except Exception as exc:
+            log("TG callback error: %s" % exc, "ERROR")
+            reply = "Command failed: %s" % html.escape(str(exc)[:200])
+        _tg_reply_keyboard(chat_id, reply)
+        return
+    _tg_reply_keyboard(chat_id, "Unknown button.\n" + TG_HELP)
+
+
+def _tg_handle_pending_input(text, chat_id):
+    """Admin's next plain message after tapping Add Link / Set Proxy."""
+    entry = _tg_get_pending(chat_id)
+    if not entry:
+        return None
+    kind = entry.get("kind")
+    _tg_clear_pending(chat_id)
+    value = text.strip()
+    if kind == "addlink":
+        if not value.startswith("http"):
+            return ("Link save nahi hua - URL http(s) se shuru hona chahiye. "
+                    "Dobara Add Link dabao aur sahi Firebase URL bhejo.")
+        reply = _tg_handle_command("/addlink " + value, chat_id)
+    elif kind == "setproxy":
+        if "://" not in value:
+            return ("Proxy save nahi hua - URL me :// hona chahiye, "
+                    "jaise http://user:pass@host:port. Dobara Set Proxy dabao.")
+        reply = _tg_handle_command("/setproxy " + value, chat_id)
+    else:
+        return None
+    return reply
+
+
 def _tg_handle_update(update):
+    # Inline-button taps arrive as callback_query, not as a message.
+    if update.get("callback_query"):
+        try:
+            _tg_handle_callback(update)
+        except Exception as exc:
+            log("TG callback error: %s" % exc, "ERROR")
+        return
     msg = update.get("message") or update.get("edited_message") or {}
     chat = msg.get("chat") or {}
     # Admin-only: any other chat is ignored silently, with no reply.
     if str(chat.get("id", "")) != _tg_admin_chat_id():
         return
+    chat_id = str(chat.get("id", ""))
     text = str(msg.get("text") or "").strip()
+    if not text:
+        return
+    # /cancel clears a pending Add Link / Set Proxy wait.
+    if text.split(None, 1)[0].split("@")[0].lower() == "/cancel":
+        _tg_clear_pending(chat_id)
+        _tg_reply_keyboard(chat_id, "Cancelled.")
+        return
+    # Plain text while waiting for a link / proxy value.
     if not text.startswith("/"):
+        reply = _tg_handle_pending_input(text, chat_id)
+        if reply is not None:
+            _tg_reply_keyboard(chat_id, reply)
+        return
+    # /addlink or /setproxy with no argument: ask for the value next.
+    parts = text.split(None, 1)
+    cmd = parts[0].split("@")[0].lower()
+    if cmd == "/addlink" and len(parts) < 2:
+        _tg_set_pending(chat_id, "addlink")
+        _tg_reply(chat_id, "Firebase link bhejo (https://...firebaseio.com):",
+                  reply_markup=_tg_cancel_keyboard())
+        return
+    if cmd == "/setproxy" and len(parts) < 2:
+        _tg_set_pending(chat_id, "setproxy")
+        _tg_reply(chat_id, "Proxy URL bhejo (http://user:pass@host:port):",
+                  reply_markup=_tg_cancel_keyboard())
         return
     try:
-        reply = _tg_handle_command(text, str(chat.get("id", "")))
+        reply = _tg_handle_command(text, chat_id)
     except Exception as exc:
         log("TG command error: %s" % exc, "ERROR")
         reply = "Command failed: %s" % html.escape(str(exc)[:200])
     if reply:
-        _tg_reply(str(chat.get("id", "")), reply)
+        _tg_reply_keyboard(chat_id, reply)
 
 
 def _tg_poll_loop():
