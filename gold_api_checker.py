@@ -457,6 +457,339 @@ def send_telegram_alert(message):
         return False
 
 
+# ─── Telegram bot control (polling) ─────────────────────────────────────────
+# The checker originally only sent outbound Telegram alerts. This section adds
+# an admin-only polling bot so the user can control it from Telegram itself.
+# It uses getUpdates long polling via requests only — no new dependencies.
+# Admin check: only the TG_CHAT_ID value (env / settings.json) is answered;
+# every other chat is ignored silently. No token, chat id, proxy URL or solver
+# key is ever logged or echoed back in full.
+
+def _tg_token():
+    return str(get_setting("tg_bot_token", str) or "").strip()
+
+
+def _tg_admin_chat_id():
+    return str(get_setting("tg_chat_id", str) or "").strip()
+
+
+def _tg_post(method, payload, timeout=25):
+    token = _tg_token()
+    if not token:
+        return None
+    try:
+        r = requests.post("https://api.telegram.org/bot%s/%s" % (token, method),
+                          json=payload, timeout=timeout)
+        data = r.json()
+        return data if isinstance(data, dict) else None
+    except Exception as exc:
+        log("TG bot API error: %s" % exc, "ERROR")
+        return None
+
+
+def _tg_reply(chat_id, text):
+    data = _tg_post("sendMessage", {
+        "chat_id": chat_id,
+        "text": text[:4000],
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    })
+    return bool(data and data.get("ok"))
+
+
+def _mask_proxy(url):
+    """Show only scheme + host[:port]; credentials are never printed."""
+    value = str(url or "").strip()
+    if not value:
+        return "not set"
+    try:
+        parsed = urllib.parse.urlparse(value)
+        host = parsed.hostname or ""
+        port = ":%d" % parsed.port if parsed.port else ""
+        auth = " (auth set)" if parsed.username else ""
+        return "%s://%s%s%s" % (parsed.scheme or "http", host, port, auth)
+    except Exception:
+        return "set (unparsable)"
+
+
+def _mask_secret(value):
+    text = str(value or "").strip()
+    if not text:
+        return "not set"
+    if len(text) <= 8:
+        return text[:2] + "..."
+    return text[:4] + "..." + text[-4:]
+
+
+def _mask_link(url):
+    """Firebase links identify by host only; paths are not needed."""
+    try:
+        parsed = urllib.parse.urlparse(str(url))
+        return (parsed.hostname or str(url))[:60]
+    except Exception:
+        return str(url)[:60]
+
+
+def _mask_phone(phone):
+    text = str(phone or "").strip()
+    if len(text) <= 4:
+        return "****"
+    return text[:2] + "****" + text[-2:]
+
+
+TG_HELP = (
+    "<b>Gold Drop Checker</b>\n"
+    "/status - links, instances, running, tries/wins today\n"
+    "/links - list Firebase links\n"
+    "/addlink url - add a Firebase link and auto-start workers\n"
+    "/instances - list worker instances\n"
+    "/startall - start all workers\n"
+    "/stopall - stop all workers\n"
+    "/logs - last 20 log lines\n"
+    "/hits - hits today and last wins\n"
+    "/proxy - show proxy (masked)\n"
+    "/setproxy url - save proxy to settings\n"
+    "/clearproxy - remove saved proxy\n"
+    "/settings - non-secret settings"
+)
+
+
+def _tg_cmd_status():
+    stats = today_stats()
+    running = sorted(str(k) for k, v in RUNNING_FLAGS.items() if v)
+    return (
+        "<b>Status</b>\n"
+        "Firebase links: %d\n"
+        "Instances: %d\n"
+        "Running: %s\n"
+        "Tries today: %d | Wins: %d | No reward: %d"
+        % (len(load_firebase_links()), len(load_instances()),
+           ", ".join(running) if running else "none",
+           stats.get("tries", 0), stats.get("wins", 0), stats.get("none", 0))
+    )
+
+
+def _tg_cmd_links():
+    links = load_firebase_links()
+    if not links:
+        return "No Firebase links yet. Add one with /addlink url"
+    lines = ["<b>Firebase links (%d)</b>" % len(links)]
+    for i, url in enumerate(links):
+        lines.append("%d. %s" % (i, html.escape(_mask_link(url))))
+    return "\n".join(lines)
+
+
+def _tg_cmd_instances():
+    instances = load_instances()
+    if not instances:
+        return "No instances yet. Add a link with /addlink url, then /startall"
+    lines = ["<b>Instances (%d)</b>" % len(instances)]
+    for inst in instances:
+        state = "Running" if RUNNING_FLAGS.get(str(inst.get("id")), False) else "Stopped"
+        lines.append("#%s: %s-%s (%s)" % (inst.get("id"), inst.get("start_idx"),
+                                          inst.get("end_idx"), state))
+    return "\n".join(lines)
+
+
+def _tg_cmd_hits():
+    stats = today_stats()
+    all_hits = load_hits()
+    lines = ["<b>Hits</b>",
+             "Total saved: %d" % len(all_hits),
+             "Today - tries: %d | wins: %d | no reward: %d"
+             % (stats.get("tries", 0), stats.get("wins", 0), stats.get("none", 0))]
+    for hit in list(reversed(all_hits))[:3]:
+        lines.append("- %s | %s | %s" % (
+            html.escape(str(hit.get("win_type", "?"))),
+            html.escape(_mask_phone(hit.get("phone", ""))),
+            html.escape(str(hit.get("timestamp", ""))[:16])))
+    return "\n".join(lines)
+
+
+def _tg_cmd_logs():
+    with logs_lock:
+        tail = list(logs)[-20:]
+    if not tail:
+        return "No logs yet."
+    return "<pre>%s</pre>" % html.escape("\n".join(tail))
+
+
+def _tg_proxy_source():
+    for key in ("RAILWAY_PROXY", "PROXY_URL", "GOLD_PROXY"):
+        if os.environ.get(key, "").strip():
+            return "env %s (overrides settings)" % key
+    return "settings.json"
+
+
+def _tg_cmd_proxy():
+    proxy = get_proxy()
+    if not proxy:
+        return "Proxy: not set\nSet one with /setproxy url or env GOLD_PROXY"
+    return "Proxy: %s\nSource: %s" % (html.escape(_mask_proxy(proxy)), _tg_proxy_source())
+
+
+def _tg_cmd_settings():
+    lines = ["<b>Settings</b>"]
+    lines.append("solver_mode: %s" % html.escape(str(get_solver_mode())))
+    lines.append("token_budget: %s (used this run: %d)"
+                 % (get_setting("token_budget", int), TOKENS_USED))
+    lines.append("attempts_per_number: %s" % get_setting("attempts_per_number", int))
+    lines.append("network_retries: %s" % get_setting("network_retries", int))
+    lines.append("bigcity_daily_limit: %s" % get_setting("bigcity_daily_limit", int))
+    lines.append("mark_devices: %s" % get_setting("mark_devices", bool))
+    lines.append("zomato_enabled: %s | instamart_fallback: %s"
+                 % (get_setting("zomato_enabled", bool),
+                    get_setting("instamart_fallback", bool)))
+    lines.append("reward_watch_seconds: %s" % get_setting("reward_watch_seconds", int))
+    lines.append("delete_reward_sms: %s" % get_setting("delete_reward_sms", bool))
+    lines.append("ssl_verify: %s" % get_setting("ssl_verify", bool))
+    lines.append("proxy: %s" % html.escape(_mask_proxy(get_proxy())))
+    lines.append("nocaptcha_key: %s" % _mask_secret(get_nocaptcha_key()))
+    lines.append("sursolver_keys: %d set" % len(get_sursolver_keys()))
+    lines.append("twocaptcha_key: %s"
+                 % _mask_secret(TWOCAPTCHA_KEY or get_setting("twocaptcha_key", "")))
+    lines.append("tg_bot_token: %s | tg_chat_id: set" % (
+        "set" if _tg_token() else "not set"))
+    return "\n".join(lines)
+
+
+def _tg_handle_command(text, chat_id):
+    parts = text.split(None, 1)
+    cmd = parts[0].split("@")[0].lower()
+    arg = parts[1].strip() if len(parts) > 1 else ""
+
+    if cmd in ("/start", "/help"):
+        return TG_HELP
+    if cmd == "/status":
+        return _tg_cmd_status()
+    if cmd == "/links":
+        return _tg_cmd_links()
+    if cmd == "/instances":
+        return _tg_cmd_instances()
+    if cmd == "/logs":
+        return _tg_cmd_logs()
+    if cmd == "/hits":
+        return _tg_cmd_hits()
+    if cmd == "/proxy":
+        return _tg_cmd_proxy()
+    if cmd == "/settings":
+        return _tg_cmd_settings()
+
+    if cmd == "/addlink":
+        if not arg.startswith("http"):
+            return "Usage: /addlink https://your-firebase-db-url"
+        url = arg.rstrip("/")
+        urls = load_firebase_links()
+        if url in urls:
+            return "Link already added (%d links total)." % len(urls)
+        urls.append(url)
+        with open(LINKS_FILE, "w", encoding="utf-8") as handle:
+            handle.write("\n".join(urls))
+        log("TG: Firebase link added via bot (%s)" % _mask_link(url))
+        made = auto_bootstrap()
+        start_all_instances()
+        running = sorted(str(k) for k, v in RUNNING_FLAGS.items() if v)
+        return ("Link saved (%d total). Instances auto-created: %s. "
+                "Running: %s" % (len(urls), "yes" if made else "no",
+                                 ", ".join(running) if running else "none"))
+
+    if cmd == "/startall":
+        if not load_instances():
+            if load_firebase_links():
+                auto_bootstrap()
+            else:
+                return "No instances and no links. Add a link first: /addlink url"
+        start_all_instances()
+        running = sorted(str(k) for k, v in RUNNING_FLAGS.items() if v)
+        return "Workers started. Running: %s" % (", ".join(running) if running else "none")
+
+    if cmd == "/stopall":
+        stopped = [str(k) for k, v in RUNNING_FLAGS.items() if v]
+        for k in list(RUNNING_FLAGS.keys()):
+            RUNNING_FLAGS[k] = False
+        return "Workers stopped (%d were running)." % len(stopped)
+
+    if cmd == "/setproxy":
+        if "://" not in arg:
+            return "Usage: /setproxy http://user:pass@host:port"
+        if any(os.environ.get(k, "").strip()
+               for k in ("RAILWAY_PROXY", "PROXY_URL", "GOLD_PROXY")):
+            return ("Env proxy is set on the host and overrides settings, "
+                    "so /setproxy would have no effect until that env var "
+                    "is removed. Proxy now: %s" % html.escape(_mask_proxy(get_proxy())))
+        settings = load_settings()
+        settings["proxy"] = arg
+        save_settings(settings)
+        log("TG: proxy saved via bot (%s)" % _mask_proxy(arg))
+        return ("Proxy saved: %s\nTakes effect for new worker cycles and "
+                "new sessions without a restart."
+                % html.escape(_mask_proxy(arg)))
+
+    if cmd == "/clearproxy":
+        settings = load_settings()
+        settings["proxy"] = ""
+        save_settings(settings)
+        log("TG: proxy cleared via bot")
+        return "Proxy cleared from settings."
+
+    return "Unknown command.\n" + TG_HELP
+
+
+def _tg_handle_update(update):
+    msg = update.get("message") or update.get("edited_message") or {}
+    chat = msg.get("chat") or {}
+    # Admin-only: any other chat is ignored silently, with no reply.
+    if str(chat.get("id", "")) != _tg_admin_chat_id():
+        return
+    text = str(msg.get("text") or "").strip()
+    if not text.startswith("/"):
+        return
+    try:
+        reply = _tg_handle_command(text, str(chat.get("id", "")))
+    except Exception as exc:
+        log("TG command error: %s" % exc, "ERROR")
+        reply = "Command failed: %s" % html.escape(str(exc)[:200])
+    if reply:
+        _tg_reply(str(chat.get("id", "")), reply)
+
+
+def _tg_poll_loop():
+    """Long-poll getUpdates forever. Sleeps quietly until token+chat are set."""
+    offset = None
+    last_error_log = 0
+    while True:
+        try:
+            if not _tg_token() or not _tg_admin_chat_id():
+                time.sleep(30)
+                continue
+            params = {"timeout": 30}
+            if offset is not None:
+                params["offset"] = offset
+            r = requests.get("https://api.telegram.org/bot%s/getUpdates"
+                             % _tg_token(), params=params, timeout=35)
+            data = r.json()
+            if not data.get("ok"):
+                # 409 = another polling instance holds this token;
+                # 401 = bad/revoked token. Back off instead of spamming.
+                now = time.time()
+                if now - last_error_log > 300:
+                    log("TG polling paused: %s"
+                        % str(data.get("description", ""))[:120], "ERROR")
+                    last_error_log = now
+                time.sleep(30)
+                continue
+            for update in data.get("result") or []:
+                try:
+                    offset = int(update.get("update_id", 0)) + 1
+                    _tg_handle_update(update)
+                except Exception as exc:
+                    log("TG update error: %s" % exc, "ERROR")
+        except Exception as exc:
+            log("TG polling error: %s" % exc, "ERROR")
+            time.sleep(10)
+
+
+
 # ─── File Helpers ───────────────────────────────────────────────────────────
 
 def parse_firebase_links(raw):
@@ -2644,4 +2977,9 @@ if __name__ == "__main__":
                 threading.Thread(target=bootstrap_watcher, daemon=True).start()
             start_all_instances()
 
+        threading.Thread(target=_tg_poll_loop, daemon=True).start()
+        if _tg_token() and _tg_admin_chat_id():
+            log("Telegram bot polling started (admin-only)")
+        else:
+            log("Telegram bot polling waiting for TG_BOT_TOKEN / TG_CHAT_ID")
         app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
